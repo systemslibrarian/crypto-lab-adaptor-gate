@@ -1,0 +1,63 @@
+{
+  "checkedUtc": "2026-12-21T15:08:24.755284+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.1007/BF00196725",
+      "crossrefDoi": "10.1007/bf00196725",
+      "title": "Efficient signature generation by smart cards",
+      "authors": [
+        "C. P. Schnorr"
+      ],
+      "year": 1991,
+      "publisher": "Springer Science and Business Media LLC",
+      "venue": "Journal of Cryptology",
+      "crossrefPages": "161-174",
+      "officialSource": "https://doi.org/10.1007/bf00196725",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/bf00196725",
+      "catalogId": "CL17487",
+      "catalogRowAtCheck": 42422,
+      "citation": "C. P. Schnorr. Efficient signature generation by smart cards. Journal of Cryptology, 1991, pp. 161-174.",
+      "officialMetadataSource": "https://link.springer.com/article/10.1007/BF00196725"
+    },
+    {
+      "catalogId": "CL18621",
+      "catalogRowAtCheck": 43654,
+      "doi": "10.6028/NIST.FIPS.180-4",
+      "crossrefDoi": "10.6028/nist.fips.180-4",
+      "title": "Secure hash standard",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": "2015",
+      "publisher": "National Institute of Standards and Technology (U.S.)",
+      "crossrefPages": null,
+      "officialSource": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.180-4",
+      "note": null
+    }
+  ],
+  "otherReferences": [
+    {
+      "label": "BIP 340 signature specification",
+      "citation": "Pieter Wuille, Jonas Nick, Tim Ruffing. Schnorr Signatures for secp256k1. BIP 340, assigned 2020-01-19.",
+      "doi": null,
+      "catalogId": null,
+      "checkedUtc": "2026-12-21",
+      "officialSource": "https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki",
+      "linkLabel": "Official BIP 340",
+      "noDoiReason": "No DOI is displayed in the official BIP header; its assigned date and source are retained.",
+      "note": "The byte-level signature and verification specification used by the lab.",
+      "title": "Schnorr Signatures for secp256k1",
+      "authors": [
+        "Pieter Wuille",
+        "Jonas Nick",
+        "Tim Ruffing"
+      ],
+      "date": "2020-01-19",
+      "dateKind": "Assigned date in the BIP header",
+      "catalogIdentityStatus": "Unresolved after bounded title searches; no catalog identity assigned.",
+      "officialMetadataSource": "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0340.mediawiki"
+    }
+  ]
+}
