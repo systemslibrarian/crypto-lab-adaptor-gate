@@ -77,26 +77,27 @@ body {
 }
 
 /* Base element rules are scoped to #app so they never fight the always-dark
-   .cl-topbar, which is self-contained. */
+   .cl-topbar, which is self-contained. The Challenge panel brings its own stylesheet, so
+   `:where(:not(#challenge *))` lets these rules skip it without changing their weight. */
 #app {
   max-width: 78rem;
   margin: 0 auto;
   padding: 0 clamp(0.9rem, 3vw, 2rem) 3rem;
 }
-#app p {
+#app p:where(:not(#challenge *)) {
   margin: 0.6rem 0;
 }
-#app code,
+#app code:where(:not(#challenge *)),
 #app .mono {
   font-family: var(--mono);
   font-size: 0.92em;
   overflow-wrap: anywhere;
 }
-#app button {
+#app button:where(:not(#challenge *)) {
   font-family: inherit;
 }
 /* Inline links keep a persistent underline — never colour alone. */
-#app a {
+#app a:where(:not(#challenge *)) {
   color: var(--accent, #35d6bb);
   text-decoration: underline;
   text-underline-offset: 0.15em;
@@ -276,7 +277,7 @@ body {
   border-left: 3px solid var(--accent, #35d6bb);
   background: color-mix(in oklab, var(--accent, #35d6bb) 7%, var(--surface));
 }
-.field {
+.field:where(:not(#challenge *)) {
   display: grid;
   grid-template-columns: minmax(6.5rem, 12rem) 1fr;
   gap: 0.35rem 0.75rem;
@@ -284,7 +285,7 @@ body {
   border-top: 1px solid var(--border);
   align-items: baseline;
 }
-.field:first-of-type {
+.field:first-of-type:where(:not(#challenge *)) {
   border-top: 0;
 }
 .field-label {
@@ -299,7 +300,7 @@ body {
   overflow-wrap: anywhere;
 }
 @media (max-width: 560px) {
-  .field {
+  .field:where(:not(#challenge *)) {
     grid-template-columns: 1fr;
   }
 }
@@ -747,14 +748,14 @@ tr.row-wrong {
 .callout-danger .callout-label {
   color: var(--bad-text);
 }
-details {
+details:where(:not(#challenge *)) {
   margin: 0.8rem 0 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface-2);
   padding: 0.2rem 0.8rem;
 }
-summary {
+summary:where(:not(#challenge *)) {
   cursor: pointer;
   padding: 0.5rem 0;
   font-size: 0.88rem;
@@ -1130,6 +1131,67 @@ table.lanes th[scope="row"] {
 tr.row-note td {
   border-top: 0;
   padding-top: 0;
+}
+
+/* ── Student Challenge (the shared panel brings its own stylesheet) ───────── */
+/* The callout follows the hero; the panel is the last tab, #panel-challenge. */
+#app > .challenge-callout {
+  /* Whole pixels only: the exhibits below keep their exact position within a pixel, so
+     their text is drawn as before and the visual snapshots stay valid. */
+  margin: 0 0 1.25rem;
+  padding: 0.625rem 1rem;
+  line-height: 1.5;
+  border: 1px solid var(--accent, #35d6bb);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--accent, #35d6bb) 7%, var(--surface));
+}
+#app > .challenge-callout a {
+  font-weight: 700;
+}
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--accent, #35d6bb);
+  --student-accent-hover: color-mix(in oklab, var(--accent, #35d6bb) 80%, #ffffff);
+  --student-accent-ink: var(--accent-ink);
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--surface-2);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-2);
+  --student-surface-3: var(--border);
+  --student-border: var(--border);
+  --student-border-strong: var(--control-border);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-muted);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: var(--surface-2);
+  --student-ok: var(--ok);
+  --student-ok-bg: color-mix(in oklab, var(--ok) 12%, var(--surface));
+  --student-ok-ink: var(--ok-text);
+  --student-warning: var(--alarm-text);
+  --student-warning-bg: color-mix(in oklab, var(--alarm) 12%, var(--surface));
+  --student-alarm: var(--bad);
+  --student-alarm-bg: color-mix(in oklab, var(--bad) 12%, var(--surface));
+  --student-alarm-ink: var(--bad-text);
+  --student-mono: var(--mono);
+  --student-display: var(--sans);
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+/* The sticky site header must not cover the panel's title when a link opens it. A #challenge
+   link scrolls to the tab panel, and a shared-program link scrolls to #challenge inside it. */
+#challenge {
+  scroll-margin-top: 5rem;
+}
+/* A little less here, so that no edge of the tab buttons shows below the header. */
+.challenge-shell {
+  scroll-margin-top: 4.25rem;
+}
+/* Many code fonts draw ->, <= and == as one sign, which a beginner cannot type. */
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+  font-variant-ligatures: none;
 }
 
 #further-reading, #further-reading * { box-sizing: border-box; }

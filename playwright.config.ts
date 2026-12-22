@@ -38,6 +38,9 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
     },
     { name: 'claims', testMatch: /claims\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    // The Python Challenge runs real Python in the page. Its rules and verdicts do not vary by
+    // browser, so it runs in Chromium only; `npm run test:a11y` runs every project, this one too.
+    { name: 'challenge', testMatch: /challenge\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       // Snapshots are Chromium-only and deterministic: a pixel oracle run across
       // three engines would need three baselines of the same intent.

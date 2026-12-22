@@ -28,6 +28,7 @@ test.describe('tabs', () => {
       ['Break It', '#panel-break'],
       ['Vectors', '#panel-vectors'],
       ['Honesty', '#panel-honesty'],
+      ['Challenge', '#panel-challenge'],
     ] as const
     for (const [name, sel] of tabs) {
       await page.getByRole('tab', { name }).click()
@@ -45,7 +46,10 @@ test.describe('tabs', () => {
     await page.keyboard.press('ArrowRight')
     await expect(page.getByRole('tab', { name: 'Swap' })).toBeFocused()
     await expect(page.locator('#panel-swap')).toBeVisible()
+    // The last tab is the Python Challenge; the Honesty tab sits just before it.
     await page.keyboard.press('End')
+    await expect(page.getByRole('tab', { name: 'Challenge' })).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
     await expect(page.getByRole('tab', { name: 'Honesty' })).toBeFocused()
     await page.keyboard.press('Home')
     await expect(first).toBeFocused()
@@ -183,7 +187,7 @@ test.describe('layout', () => {
   test('no horizontal scrolling at 380px on any exhibit', async ({ page }) => {
     await page.setViewportSize({ width: 380, height: 800 })
     await boot(page)
-    const tabs = ['Relation', 'Swap', 'PTLC', 'Break It', 'Vectors', 'Honesty']
+    const tabs = ['Relation', 'Swap', 'PTLC', 'Break It', 'Vectors', 'Honesty', 'Challenge']
     for (const name of tabs) {
       await page.getByRole('tab', { name }).click()
       const overflow = await page.evaluate(() => {

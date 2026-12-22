@@ -12,6 +12,7 @@ import { renderPtlc, ptlcUiState, setPtlcUiState, setPtlcOnChange } from './ui/p
 import { renderBreakIt, breakUiState, setBreakUiState, setBreakOnChange } from './ui/breakit'
 import { renderVectors } from './ui/vectors'
 import { renderHonesty } from './ui/honesty'
+import { mountAdaptorGateChallenge } from './student-challenge'
 
 type PanelId = 'relation' | 'swap' | 'ptlc' | 'break' | 'vectors' | 'honesty'
 
@@ -27,7 +28,9 @@ const RENDERERS: Record<PanelId, (root: HTMLElement) => void> = {
 }
 
 const rendered = new Set<PanelId>()
-let current: PanelId = 'relation'
+/** The six exhibits, and last the Python Challenge, which keeps its own state. */
+type TabId = PanelId | 'challenge'
+let current: TabId = 'relation'
 /** Set while applying URL state, so writing back does not fight the read. */
 let applying = false
 
@@ -46,6 +49,12 @@ function readUrl(): URLSearchParams {
 
 function writeUrl(push: boolean): void {
   if (applying) return
+  if (current === 'challenge') {
+    const url = `${location.pathname}${location.search}#challenge`
+    if (push) history.pushState(null, '', url)
+    else history.replaceState(null, '', url)
+    return
+  }
   const p = new URLSearchParams()
   p.set('e', current)
   const rel = relationState()
@@ -93,15 +102,81 @@ function applyUrl(): void {
 
 // ---------------------------------------------------------------------------
 
-function panelFor(id: PanelId): HTMLElement | null {
+/** #challenge and the two older names of the Challenge link. */
+const CHALLENGE_HASHES = ['#challenge', '#student-adversary', '#attack-challenge']
+
+/**
+ * #challenge, its two older names and shared-program links (#share=...) open the Challenge
+ * tab. The older names become #challenge. The exhibits keep the state they have.
+ */
+function openChallengeFromUrl(): boolean {
+  const hash = location.hash
+  const shared = hash.startsWith('#share=')
+  if (!shared && !CHALLENGE_HASHES.includes(hash)) return false
+  if (!shared && hash !== '#challenge') {
+    history.replaceState(null, '', `${location.pathname}${location.search}#challenge`)
+  }
+  applying = true
+  try {
+    activate('challenge', false, false)
+  } finally {
+    applying = false
+  }
+  // The panel is mounted by now, so the page has its final height before it scrolls. A shared
+  // program link scrolls to #challenge by itself: the shared panel does that when it mounts.
+  if (!shared) requestAnimationFrame(() => panelFor('challenge')?.scrollIntoView({ block: 'start' }))
+  return true
+}
+
+/** Back, Forward and every link that changes the part of the address after the #. */
+function followUrl(): void {
+  if (!openChallengeFromUrl()) applyUrl()
+}
+
+/**
+ * "Skip to content" changes the part of the address after the #, and the exhibits read that as
+ * a new state. On the Challenge tab the content is the panel, so go there and keep the tab open.
+ */
+function wireSkipLink(): void {
+  document.querySelector<HTMLAnchorElement>('.cl-skip-link')?.addEventListener('click', (ev) => {
+    if (current !== 'challenge') return
+    ev.preventDefault()
+    panelFor('challenge')?.focus()
+  })
+}
+
+let challengeMounted = false
+
+/**
+ * The Challenge is mounted once, the first time its tab opens, and never drawn again: a
+ * student's program survives every change of tab, and Reset all too. Python itself loads
+ * only on the first Run.
+ */
+function mountChallenge(): void {
+  if (challengeMounted) return
+  challengeMounted = true
+  const mountPoint = document.getElementById('challenge')
+  if (!mountPoint) return
+  try {
+    mountAdaptorGateChallenge(mountPoint)
+  } catch (err) {
+    console.error('the Challenge failed to mount', err)
+    const message = document.createElement('p')
+    message.setAttribute('role', 'alert')
+    message.textContent = 'The Challenge could not be loaded. Reload this page to try again.'
+    mountPoint.replaceChildren(message)
+  }
+}
+
+function panelFor(id: TabId): HTMLElement | null {
   return document.getElementById(`panel-${id}`)
 }
 
-function activate(id: PanelId, focusPanel: boolean, push = true): void {
+function activate(id: TabId, focusPanel: boolean, push = true): void {
   current = id
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'))
   for (const tab of tabs) {
-    const target = tab.dataset.panel as PanelId
+    const target = tab.dataset.panel as TabId
     const selected = target === id
     tab.setAttribute('aria-selected', String(selected))
     // Tab stop follows selection so the tablist is one stop, per ARIA practice.
@@ -111,7 +186,9 @@ function activate(id: PanelId, focusPanel: boolean, push = true): void {
     if (panel) panel.hidden = !selected
   }
   const panel = panelFor(id)
-  if (panel && !rendered.has(id)) {
+  if (id === 'challenge') {
+    mountChallenge()
+  } else if (panel && !rendered.has(id)) {
     RENDERERS[id](panel)
     rendered.add(id)
   }
@@ -130,7 +207,7 @@ function activate(id: PanelId, focusPanel: boolean, push = true): void {
 function wireTabs(): void {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'))
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => activate(tab.dataset.panel as PanelId, false))
+    tab.addEventListener('click', () => activate(tab.dataset.panel as TabId, false))
     tab.addEventListener('keydown', (ev) => {
       const key = ev.key
       let next = -1
@@ -141,7 +218,7 @@ function wireTabs(): void {
       else return
       ev.preventDefault()
       const target = tabs[next]
-      activate(target.dataset.panel as PanelId, false)
+      activate(target.dataset.panel as TabId, false)
       target.focus()
     })
   })
@@ -161,6 +238,7 @@ function wireResetAll(): void {
 function boot(): void {
   wireTabs()
   wireResetAll()
+  wireSkipLink()
   initRelation()
   // Any exhibit changing its own state keeps the URL in step (replace, not push,
   // so stepping an exhibit does not fill the history).
@@ -169,7 +247,8 @@ function boot(): void {
   setPtlcOnChange(() => writeUrl(false))
   setBreakOnChange(() => writeUrl(false))
   applyUrl()
-  window.addEventListener('popstate', applyUrl)
+  openChallengeFromUrl()
+  window.addEventListener('popstate', followUrl)
 }
 
 if (document.readyState === 'loading') {

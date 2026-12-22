@@ -8,3 +8,4 @@ playwright-report/
 .vitest/
 # Working notes / review transcripts, not part of the lab
 chat.md
+__pycache__/

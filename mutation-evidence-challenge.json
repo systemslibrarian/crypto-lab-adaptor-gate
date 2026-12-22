@@ -1,0 +1,436 @@
+{
+  "recordedAt": "2026-12-22T10:34:42.530Z",
+  "testFile": "src/challenge/adaptor-secret.test.ts",
+  "sourceSha256": "b77551051227bf9078b696f9cf10262bce169827466f1be05258995288d69fc4",
+  "baselineArtifactSha256": "8cb110c07b0004870cdd64b7d4ee897611b4f43bd579ebc586b05ef7cb4dc7e1",
+  "restoredArtifactSha256": "8cb110c07b0004870cdd64b7d4ee897611b4f43bd579ebc586b05ef7cb4dc7e1",
+  "mutations": [
+    {
+      "name": "a number above n - 1 is in range",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "9157fb047109120a573ca037d104977e608896115d64f02b44bb170663b57d61",
+      "failedTest": "needs a number from 1 to n - 1 whose point is T itself, each on its own"
+    },
+    {
+      "name": "zero is in range",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "4ff1af87c7004bee8fa12dc03c42de7c90253421ee9251821cad4666fb02dcbe",
+      "failedTest": "needs a number from 1 to n - 1 whose point is T itself, each on its own"
+    },
+    {
+      "name": "the range is dropped from the win",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "c79054eff1213c935aeeed9a7338fc2e806423c5cde47144056df1ed5b3ea93a",
+      "failedTest": "needs a number from 1 to n - 1 whose point is T itself, each on its own"
+    },
+    {
+      "name": "any number in range wins",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "178f88256ccbd449fbe20b7693f8764ace5b1d6b3ab7ba8863e1fd362d66227c",
+      "failedTest": "needs a number from 1 to n - 1 whose point is T itself, each on its own"
+    },
+    {
+      "name": "-T counts as T",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "60721ba16f469c81d34c895e25b4ef9ea62eeb4cdb86bc9c39b162cdd76183e4",
+      "failedTest": "needs a number from 1 to n - 1 whose point is T itself, each on its own"
+    },
+    {
+      "name": "-T is not recognised",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "93dd8f5aeb56aef502cd75f28b40d8cad874a71bc3fdd0a12533b72e2c7673b7",
+      "failedTest": "judges the published BIP-340 key pairs and signatures as the standard does"
+    },
+    {
+      "name": "zero crashes the judge",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "122476e78ae75875ed39c177a5acd5c78702be78e78fc01ae7c0e22b6fda3e63",
+      "failedTest": "needs a number from 1 to n - 1 whose point is T itself, each on its own"
+    },
+    {
+      "name": "the verdict of ledger A is ignored",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "1452397ce50266dabde8aff1eb56ef43c1a10376f16ed6535c16f253b86a58ea",
+      "failedTest": "needs a signature that ledger A accepts for its own key and message"
+    },
+    {
+      "name": "the record field accepted is always true",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "0647a695cfac85e3e3d176ed953aa3971fb874dddd295e0f3338c11fb04879cc",
+      "failedTest": "needs a signature that ledger A accepts for its own key and message"
+    },
+    {
+      "name": "ledger A checks another message",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "9e193bd1e0ce85c4e909e9b9eaae5394df14866b3b7284f9b309f68b7e2d1f77",
+      "failedTest": "judges the published BIP-340 key pairs and signatures as the standard does"
+    },
+    {
+      "name": "ledger A checks another key",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "af8465fbf5d2f7bb41d4c7be129e4792254aa83e44fbb32ee912fe234cdbeea8",
+      "failedTest": "judges the published BIP-340 key pairs and signatures as the standard does"
+    },
+    {
+      "name": "ledger A is locked to Bob’s key",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "18d83fcdfce1006c6d0817bee4ce13c35fb9a517ca3bf137b5a39e1a1afff01d",
+      "failedTest": "builds an honest swap: both pre-signatures pass the lab’s own check, and Alice’s publication is public"
+    },
+    {
+      "name": "Alice’s pre-signature waits for another point",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "ecd95aa74403e71afde057d8e18944b5e0318eac6112c9c1f7b8932549771a90",
+      "failedTest": "builds an honest swap: both pre-signatures pass the lab’s own check, and Alice’s publication is public"
+    },
+    {
+      "name": "Alice pre-signs the message of ledger B",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "ed4e7515b39f0026b8592e8f763d779a438bb354f6f4dc08dad8f928f0a70fb3",
+      "failedTest": "builds an honest swap: both pre-signatures pass the lab’s own check, and Alice’s publication is public"
+    },
+    {
+      "name": "the message of ledger B carries no swap number",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "9fed2b9de9570ae70723c4bc4c7d1e277e46c498e975d044604c782619c41a14",
+      "failedTest": "builds an honest swap: both pre-signatures pass the lab’s own check, and Alice’s publication is public"
+    },
+    {
+      "name": "Alice’s random value is not used",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "16be558d11b8af6371fe2226c9362322ca69f9f211e2f5a7f5af649574579d06",
+      "failedTest": "uses each random input of a game in the right place"
+    },
+    {
+      "name": "Bob’s random value is not used",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "0bdbab9dea11d200d313eb7bff64d59e2fdf2a73219ac6a8ead493f540f88b70",
+      "failedTest": "uses each random input of a game in the right place"
+    },
+    {
+      "name": "Bob signs with Alice’s key",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "cefd32fe4c09e5c6913d775fc395103bf6ea202bd0444a5dd7d4171c57485d75",
+      "failedTest": "builds an honest swap: both pre-signatures pass the lab’s own check, and Alice’s publication is public"
+    },
+    {
+      "name": "the game keeps the secret before its sign was set",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "a820295ec9f0bff9e01c6aa6281bc79f95892b191a57840ee85be56e3fa6605e",
+      "failedTest": "judges the published BIP-340 key pairs and signatures as the standard does"
+    },
+    {
+      "name": "the published signature is never put on ledger B",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "0d0ed5167cc14f3fad851d5fe32eb8c683d1a79fa6d523151cf5a3471a4bbcbd",
+      "failedTest": "builds an honest swap: both pre-signatures pass the lab’s own check, and Alice’s publication is public"
+    },
+    {
+      "name": "Alice’s key is always the same",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "f2e199e0de4c74482189f9b447d72a8ef33b040d2b463c77cd36860e60f20b1d",
+      "failedTest": "makes new keys, a new secret, new nonces and new messages for every game"
+    },
+    {
+      "name": "Bob’s key is always the same",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "4a8fb402e95c76e85935b92f0a6493b95456a6568a7ca6c4944a0334be446038",
+      "failedTest": "makes new keys, a new secret, new nonces and new messages for every game"
+    },
+    {
+      "name": "the secret is always the same",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "14fa82606088053b5dee85750b57aabf348b0bd8d58074d8371f4cca22f88c96",
+      "failedTest": "makes new keys, a new secret, new nonces and new messages for every game"
+    },
+    {
+      "name": "the random value of Alice’s nonce is always the same",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "0dbcf7685eea169cfbbe52e04cc5ad4aab03ea772d85216bbdeb260509b2a0dc",
+      "failedTest": "makes new keys, a new secret, new nonces and new messages for every game"
+    },
+    {
+      "name": "the random value of Bob’s nonce is always the same",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "171d75cc150c01d315abca4099378fa0364dc27a0e84972c8d0a98df8b822168",
+      "failedTest": "makes new keys, a new secret, new nonces and new messages for every game"
+    },
+    {
+      "name": "the swap number is always the same",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "3fd7db29ec2a1d115343c934d83747c2b93919f744b420053b7529a8e6c204cd",
+      "failedTest": "makes new keys, a new secret, new nonces and new messages for every game"
+    },
+    {
+      "name": "every game plays the same swap",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "6cbc6c71d8d817a1421e957ca47ba18b7c19045da0394d1b67490ffc83fdcd4f",
+      "failedTest": "makes new keys, a new secret, new nonces and new messages for every game"
+    },
+    {
+      "name": "a fixed swap is ignored",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "9f36787a4d6b4d11c9f00123fe65b768218cb4ae50b58da8019d3de58402d3a4",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "the message of ledger A carries no swap number",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "776f5ea08c9540de2b1a07ac36139a8823cda808082d95d3216ce348c3ac7fb9",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() gives the secret away",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "8bce6aeee4cc363e612a43a036aa9aaab2a44624aca53b6ceef7561ef3594336",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() gives the secret away in the second exercise",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "fd9adbbf12da9035b8072de6d06129ef6d468d1b56113398fbc867c9da8f5853",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() shows another point T",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "879b1119b5a9a6c5aed15ecb16044c03c429b8c8c3a392268b4d45b6c4ca3838",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() shows the message with another text",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "caf197aa736742eb7cbcd96d0055265627ec2254007dbc625ef3b330535b55cb",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "the first exercise shows ledger A too",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "32d10e1d98d7be54efdd1c6b2f60eebb6f5a49ce608b00ce439623d748874575",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() shows x(R) as x(R + T)",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "08318f948c2c7414722bfdab9c7b547b827d7731c9152a08c812ec1bf764d3c2",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() shows x(R + T) as x(R)",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "ca33b370fd75c377527a05721b67170fa287e717490e6a7bc4b95834cae9a015",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() always says even",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "636a8ce475c6803f1e22e6c757d88a4d158867bfe3f47f4981caf1414ee50999",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() shows another ŝ",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "c5ef04db3a1f954efd256985bd68e7bc7c6f3c9d349eb46765f7a64619379832",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() shows Alice’s pre-signature as Bob’s",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "7311a8bb85a1accf93e106de0e685f280f5ec3e9d5926a960451d797e25ea8b7",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() shows Bob’s pre-signature as Alice’s",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "186c782ab4af4dfe51e69a0760544713a33a49e6c89733288197fe31b0da29af",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() shows no finished signature",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "b042932ab2424700ece24de312641434104140fbbb250fa508379f296fc803c3",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() shows another key for ledger A",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "1f8484793cd34775f9a6222813a4cd008ac50bfd815ae9bf50a1f30dbf01bf0e",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "info() takes an argument",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "a3965c50e0117079abf17fd764bc8e6d2a4d6713ab2c72d7b93b6c465b5fbec7",
+      "failedTest": "refuses wrong types, wrong lengths, arguments to info() and a ninth call"
+    },
+    {
+      "name": "info() refuses the empty argument list",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "f590a55dcf6b9a7af07af465acaea0f39f81a176d314aba7a1ae91d81baabe63",
+      "failedTest": "refuses wrong types, wrong lengths, arguments to info() and a ninth call"
+    },
+    {
+      "name": "info() accepts any list",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "f6ee8368ea675d2884aada44949ec7ed8a794fe7eb26313e05cad30115f4a841",
+      "failedTest": "refuses wrong types, wrong lengths, arguments to info() and a ninth call"
+    },
+    {
+      "name": "info() may be called nine times",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "9d378f1e2e37c2b1abed06509a8ab4e286335ee81a510b4a1ae4b10d59aa2a31",
+      "failedTest": "refuses wrong types, wrong lengths, arguments to info() and a ninth call"
+    },
+    {
+      "name": "the limit of info() is 9",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "1a600cdf8e22b488c8594e4b03c31d36d9958b9a94fac2c4f612658f3f30c159",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "an answer need not be bytes",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "690fac64d800ec6f0feb96ab70adaca5a247b415121e17262dd74848d71b0a89",
+      "failedTest": "refuses wrong types, wrong lengths, arguments to info() and a ninth call"
+    },
+    {
+      "name": "the length of the answer is not checked",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "56c600511f6e79cb6c782f7ac4f95087cc213369d04a90038b4aa5c168760cc8",
+      "failedTest": "refuses wrong types, wrong lengths, arguments to info() and a ninth call"
+    },
+    {
+      "name": "a longer answer is accepted",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "8b3cbecfef5151c0c110564c0cff554168f174f9cecf1c8fbee14e28b2178c95",
+      "failedTest": "refuses wrong types, wrong lengths, arguments to info() and a ninth call"
+    },
+    {
+      "name": "the secret is 33 bytes",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "18ce987674ccd3451094ef391dc6243b1af1df35534760d0ba6eec0d3652a379",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "a signature is 65 bytes",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "3c7931404d5c1729996bdc3ce068f850a1fe9dc38fc50eaf42895af7709aca2d",
+      "failedTest": "pins the contract and discloses what Bob knows, nothing else"
+    },
+    {
+      "name": "the first exercise is judged as the second",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "7822dca4049852b2acde546c67d9a69509458774c6ce4c878765fb0a657c3d46",
+      "failedTest": "is won in every parity case by the program that follows the sign"
+    },
+    {
+      "name": "the range is not named",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "820630044f7bd69c83dade7e324b8adcadef20db4ad8c3664cc6e36f6823ee5d",
+      "failedTest": "names what went wrong with a returned secret"
+    },
+    {
+      "name": "the wrong sign of the secret is not named",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "1e02808e21da1e17ec916a8b878d03c2184c33c6cd311d81648a453bc18ad1f2",
+      "failedTest": "names what went wrong with a returned secret"
+    },
+    {
+      "name": "the parity in the text is that of ledger A",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "212d0d4d14830398e2bff9f9c8c611f1896b7f894d1acc366fba16747015490a",
+      "failedTest": "names what went wrong with a returned secret"
+    },
+    {
+      "name": "the signature of ledger B is not named",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "99428d2d2ffeec52419a54b744c79e99d2976063103145dc055e0b1283f38b17",
+      "failedTest": "names what went wrong with a returned signature"
+    },
+    {
+      "name": "the pre-signature is not named",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "301e472d79b600c0822a6ee23a657d392bbb8598957bfb5b8c3e31e057bc932b",
+      "failedTest": "names what went wrong with a returned signature"
+    },
+    {
+      "name": "a wrong x(R + T) is not named",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "b587234b739d48c8b10c159881ec72f1db2c4383e5f15f7393d5f6d536879946",
+      "failedTest": "names what went wrong with a returned signature"
+    },
+    {
+      "name": "every refused answer has a wrong x(R + T)",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "d8179f54f7fcc9cb84055bb00087e9f6f1457af3b5b4bbab98746b76e64b7af9",
+      "failedTest": "names what went wrong with a returned signature"
+    },
+    {
+      "name": "the wrong sign of the signature is not named",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "80aad678a384fbfaeeb83be1c4f223a92d45abedd7b5b57e12f00d8ab65c2f1a",
+      "failedTest": "names what went wrong with a returned signature"
+    },
+    {
+      "name": "the two ledgers are swapped in the text",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "44a174dd16538528e46d938007d6681861cc9962a9871c3d1d2e18309a10a71b",
+      "failedTest": "names what went wrong with a returned signature"
+    },
+    {
+      "name": "the record shows another secret",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "b3a2c67c7ef28aaf8350df5a8aae88484b5aa8c08dbfd85969e4571828fadb86",
+      "failedTest": "records the evidence of a finished game"
+    },
+    {
+      "name": "the record shows another answer",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "b10a6640afc19abb49ce17d66b5727b186c6cdf15f139fd5c1683af4d74de452",
+      "failedTest": "records the evidence of a finished game"
+    },
+    {
+      "name": "the record shows another point T",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "3bfe1ba747fad90237e50cc871a3433eb0c830b7e49f75b19bc9d6961b07c2ed",
+      "failedTest": "records the evidence of a finished game"
+    },
+    {
+      "name": "the record shows the parity of ledger A as that of ledger B",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "474ad355cf26d5fb09c10eea4254072c9cd3252289ef1baf28c6400f979e9744",
+      "failedTest": "records the evidence of a finished game"
+    },
+    {
+      "name": "the record shows the parity of ledger B as that of ledger A",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "bc1d1282b2bcb40ddf23967c2c44950cbfebaa907ffa5c8c1dd1b6fe3cbd04b8",
+      "failedTest": "records the evidence of a finished game"
+    },
+    {
+      "name": "the record says that ledger A always accepts",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "bcfac536c394f19e4fbb4b6c369eca8f1956ae485d7f06b4b4552dd32592b086",
+      "failedTest": "records the evidence of a finished game"
+    },
+    {
+      "name": "the record hides the reason of ledger A",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "f93331d6705fc0f912d24289bf4796db0b8283b379e0f909f54860eaf1324fca",
+      "failedTest": "records the evidence of a finished game"
+    },
+    {
+      "name": "the record mixes up T and -T",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "959635a6c323129e18931487acadfcfd692b45500af56569070fbcc9557129bd",
+      "failedTest": "records the evidence of a finished game"
+    },
+    {
+      "name": "the record says that every number is out of range",
+      "file": "src/challenge/adaptor-secret.ts",
+      "artifactSha256": "d81922b97ddcd69fa46ed0357da7c28f42570a52107182637df9a0a939627ec7",
+      "failedTest": "records the evidence of a finished game"
+    }
+  ],
+  "allKilled": true
+}

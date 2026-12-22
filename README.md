@@ -29,6 +29,10 @@ the secret are **the same act**. Atomic swaps and PTLCs are applications of that
 fact rather than separate topics, and both are built here on top of the same four
 functions.
 
+In the **Challenge** tab you write the program yourself: Python that compares a pre-signature with
+the published signature to find `t`, and then uses `t` to complete another pre-signature. The page measures how often your
+program is right. This is the purpose of an adaptor signature, not a break of one.
+
 **The exact primitives.** BIP-340 Schnorr over secp256k1 — tagged-hash challenge, x-only
 keys, the even-y nonce rule — via `@noble/curves` 2.4.0. The adaptor layer
 (`preSign`, `preVerify`, `adapt`, `extract`) is this lab's own code written on top of the
@@ -112,6 +116,41 @@ anything of value.
    not they match, and **one fixture row is wrong on purpose** and reports failure.
 6. **What This Is & Isn't** — real / modeled / not built, the threat model, the negative
    claims, and the sources.
+7. **Challenge** — a Python workspace with two exercises. See the next section.
+
+## Challenge: read the secret, then use it
+
+The last tab is a Python workspace (Recover, Advanced). You are Bob in the cross-ledger swap of
+exhibit 2, at the moment when Alice has published on ledger B. Your program
+`def recover(oracle) -> bytes:` runs in the page, once per game, from a fresh start. Every game
+makes new keys for Alice and Bob, a new `t`, new nonces and new messages.
+
+| exercise | `oracle.info()` returns | your program returns | how a game is won |
+|---|---|---|---|
+| Extract the secret from ledger B | `T`, and `ledger_b` with Bob's `pre_signature` and the `signature` that Alice published | `t`, 32 bytes, most significant byte first | `t` is from 1 to `n − 1`, and `t·G` is exactly `T`. `−T` has the same x and does not count. |
+| Complete the signature for ledger A | the same, and `ledger_a` with Alice's `pre_signature`, her `public_key` and the `message` | 64 bytes: `x(R + T)`, then `s` | the modeled ledger A accepts the signature, which means that the library's unmodified BIP-340 `verify` accepts it |
+
+- **The values.** A `pre_signature` holds `R`, `sum_x` (that is `x(R + T)`), `parity` (`"even"` or
+  `"odd"`, for the y-coordinate of `R + T`) and `s_hat` (the number `ŝ`). `oracle.info()` is free, at most 8 calls per
+  game. A wrong type, a wrong length, an argument to `info()` or a ninth call ends the game as an
+  error, never as a win or a loss.
+- **The lesson is the sign.** BIP-340 always uses the point with the even y. So Alice computes
+  `s = ŝ + t` when `R + T` has an even y, and `s = ŝ − t` when it has an odd y. A program that always
+  returns `s − ŝ` wins only the even games. For a random nonce and a random `t`, that is exactly
+  `1/2 − 1/(n − 1)` of the games. In the second exercise, a program that ignores the sign in both
+  steps is right when the two parities agree, because its two mistakes cancel: again about half.
+- **Predicted results.** Both worked solutions win every game. The starters and the controls (the
+  solutions without their key step) win none. A guess has a chance of about `1/n`. The programs that ignore
+  the sign win about half of the games, and `e2e/challenge.spec.ts` checks that they win some and lose
+  some out of 20.
+- **There is no fixed version.** Nothing is broken here. The pre-signature is made so that its holder
+  learns `t` when the completed signature is published. Somebody without the pre-signature does not.
+- **The Python kit** (`adaptor-gate-python-kit.zip`, built from `python/`) plays the same games on your
+  own computer with Python 3.10 or newer: `python3 run_game.py starters/extract_secret.py`. Its
+  `oracle.py` and `labkit/secp256k1.py` are a separate Python version of the games.
+- **The fixture** `python/fixtures/adaptor-secret.json` holds all 19 published BIP-340 vector rows and
+  nothing else, because no standard publishes adaptor vectors. The Vitest suite and the kit tests use the published
+  key pairs as pairs `(t, T)`, and build pre-signatures from published signatures by taking `t` out.
 
 ## When to Use It
 
@@ -144,8 +183,9 @@ exactly what you were looking at and survives refresh and Back. A presenter path
 | PTLC, chain broken | [`#e=ptlc&corrupt=2&hops=3`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#e=ptlc&corrupt=2&hops=3) |
 | PTLC, wrong blinding | [`#e=ptlc&blind=3&hops=3`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#e=ptlc&blind=3&hops=3) |
 | nonce reuse | [`#e=break&naive=1`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#e=break&naive=1) |
+| the Python Challenge | [`#challenge`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#challenge) |
 
-Inputs are deterministic, so two people opening the same link see the same proof.
+Except in the Challenge, which draws new random values for every game, inputs are deterministic, so two people opening the same link see the same proof.
 
 Pre-sign a message and watch the real verifier refuse the pre-signature; complete it with a
 wrong `t` and watch the headline badge go red and the verifier refuse the result; complete
@@ -233,12 +273,15 @@ Playwright browsers: `npx playwright install --with-deps chromium firefox webkit
 
 ```bash
 npm run build       # tsc --noEmit && vite build
-npm test            # 135 unit tests across 10 files (Vitest)
-npm run test:a11y   # 120 browser tests: axe WCAG gate, claims, visual snapshots,
-                    # and functional flows in 4 browsers
+npm test            # 10 tests of the Python kit, then 150 unit tests across 12 files (Vitest)
+npm run test:a11y   # 141 browser tests: axe WCAG gate, claims, visual snapshots,
+                    # the Python Challenge, and functional flows in 4 browsers
+npm run test:challenge-mutations   # 71 deliberate mistakes in the Challenge rules, each caught by a named test
 ```
 
-**Unit tests — 135.**
+`npm test` needs Python 3.10 or newer as `python3`. The kit tests use only its standard library.
+
+**Unit tests — 150.**
 
 | suite | what it pins |
 |---|---|
@@ -252,6 +295,8 @@ npm run test:a11y   # 120 browser tests: axe WCAG gate, claims, visual snapshots
 | `src/crypto/ptlc.test.ts` | Per-hop decorrelation, and the **causality** of settlement: that each hop consumes the value extracted from the hop below it, and that corrupting a signature or a blinding stalls every hop upstream while leaving those downstream untouched. |
 | `src/crypto/student-review.test.ts` | Full-point extraction rejects the opposite point with the same x-coordinate, signature scalar zero remains in range, and a public nonce exposes the signing key from one pre-signature. |
 | `src/ui/evidence.test.ts` | Reference summaries require every named row and its expected outcome; missing rows, duplicates and offsetting failures cannot produce success. |
+| `src/provenance.test.ts` | The order of the cited research and the limits of this lab's claims, in this README and on the page. |
+| `src/challenge/adaptor-secret.test.ts` | The Challenge: each win condition on its own, all four parity cases, what `info()` discloses, fresh values in every game and where each one is used, misuse, every explanation, and the published BIP-340 rows. |
 
 **KAT files.** `src/vectors/bip340-test-vectors.csv`, vendored byte-for-byte from
 `bip-0340/test-vectors.csv` in `bitcoin/bips` with its provenance, sha256 and measured
@@ -260,7 +305,7 @@ Schnorr adaptor vectors** — neither BIP-327 nor secp256k1-zkp publishes any �
 lab's adaptor fixtures in `src/crypto/fixtures.ts` are self-derived, are never labelled
 official, and are guarded by the independent re-derivation above.
 
-**Browser gates — 120 tests.**
+**Browser gates — 141 tests.**
 
 - `e2e/a11y.spec.ts` — the axe-core WCAG 2.1 A/AA gate, run against the **production
   build** at desktop and 380px. Zero violations and zero `incomplete` findings; contrast is
@@ -274,6 +319,9 @@ official, and are guarded by the independent re-derivation above.
   that the first meaningful action falls inside a 390x844 viewport.
 - `e2e/flows.spec.ts` — functional walkthroughs of every exhibit in Chromium, Firefox,
   WebKit and a mobile viewport.
+- `e2e/challenge.spec.ts` — real Python in the page, in Chromium: both solutions, starters and
+  controls, the programs that ignore the sign, every kind of misuse, the links, the tab, and the
+  axe gate on the finished panel at three widths.
 - `e2e/visual.spec.ts` — 13 focused snapshots, baselined for **both** macOS and Linux so
   the gate runs locally and in CI rather than only where it was authored. CI runs the
   browser gate **inside the Playwright container**, because the bare `ubuntu-latest` runner
