@@ -1,5 +1,5 @@
 {
-  "checkedUtc": "2026-12-21T15:08:24.755284+00:00",
+  "checkedUtc": "2026-12-22T04:20:04.374928+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
@@ -35,6 +35,53 @@
       "officialSource": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.180-4",
       "note": null
+    },
+    {
+      "doi": "10.1007/978-3-030-92075-3_22",
+      "title": "Generalized Channels from Limited Blockchain Scripts and Adaptor Signatures",
+      "authors": [
+        "Lukas Aumayr",
+        "Oguzhan Ersoy",
+        "Andreas Erwig",
+        "Sebastian Faust",
+        "Kristina Hostáková",
+        "Matteo Maffei",
+        "Pedro Moreno-Sanchez",
+        "Siavash Riahi"
+      ],
+      "editors": [],
+      "year": 2021,
+      "publisher": "Springer International Publishing",
+      "citation": "Lukas Aumayr, Oguzhan Ersoy, Andreas Erwig, Sebastian Faust, Kristina Hostáková, Matteo Maffei, Pedro Moreno-Sanchez, Siavash Riahi. Generalized Channels from Limited Blockchain Scripts and Adaptor Signatures. ASIACRYPT 2021, LNCS 13091, pp. 635–664, 2021.",
+      "officialSource": "https://link.springer.com/chapter/10.1007/978-3-030-92075-3_22",
+      "catalogId": "EP2020-0476",
+      "checkedUtc": "2026-12-22T04:20:04.374309+00:00",
+      "crossrefDoi": "10.1007/978-3-030-92075-3_22",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/978-3-030-92075-3_22",
+      "editionNote": "Published 2021 chapter corresponding to catalog preprint ePrint 2020/476; no file equivalence asserted.",
+      "catalogRowAtCheck": 21468,
+      "catalogIdentityStatus": "Exact title and DOI matched. Catalog EP2020-0476 identifies the 2020 preprint; reading uses the ASIACRYPT 2021 chapter. No saved-preprint/chapter PDF equivalence asserted."
+    },
+    {
+      "doi": "10.1007/3-540-47721-7_12",
+      "title": "How To Prove Yourself: Practical Solutions to Identification and Signature Problems",
+      "authors": [
+        "Amos Fiat",
+        "Adi Shamir"
+      ],
+      "editors": [],
+      "year": 1987,
+      "publisher": "Springer Berlin Heidelberg",
+      "citation": "Amos Fiat, Adi Shamir. How To Prove Yourself: Practical Solutions to Identification and Signature Problems. Advances in Cryptology — CRYPTO ’86, LNCS 263, pp. 186–194, 1987.",
+      "officialSource": "https://link.springer.com/chapter/10.1007/3-540-47721-7_12",
+      "catalogId": "CL14559",
+      "checkedUtc": "2026-12-22T04:20:04.374900+00:00",
+      "crossrefDoi": "10.1007/3-540-47721-7_12",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/3-540-47721-7_12",
+      "primaryMetadataSource": "https://link.springer.com/chapter/10.1007/3-540-47721-7_12",
+      "editionNote": "CRYPTO 1986 proceedings published in 1987. Crossref omits the year; the year follows the publisher citation, not the later online archive date.",
+      "catalogRowAtCheck": 38627,
+      "catalogIdentityStatus": "Exact DOI and title matched. Reading uses the 1987 publication of the CRYPTO 1986 proceedings contribution; no later archive year used."
     }
   ],
   "otherReferences": [
@@ -59,5 +106,44 @@
       "catalogIdentityStatus": "Unresolved after bounded title searches; no catalog identity assigned.",
       "officialMetadataSource": "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0340.mediawiki"
     }
-  ]
+  ],
+  "catalogSelection": {
+    "checkedUtc": "2026-12-22T04:20:04.374924+00:00",
+    "method": "Direct fit to the existing construction and secure implementation, preferring original publications and normative standards; venue and catalog review status considered. Bibliographic selection does not confer scientific review credit.",
+    "records": [
+      {
+        "doi": "10.1007/BF00196725",
+        "catalogId": "CL17487",
+        "catalogRowAtCheck": 42422,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact title and DOI matched to current catalog on 2026-12-22. Original 1991 journal construction edition.",
+        "selectionReason": "The original journal publication of the Schnorr signature construction."
+      },
+      {
+        "doi": "10.6028/NIST.FIPS.180-4",
+        "catalogId": "CL18621",
+        "catalogRowAtCheck": 43654,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact title and DOI matched to current catalog on 2026-12-22. Bibliographic identity only.",
+        "selectionReason": "The defining hash-function specification for the component."
+      },
+      {
+        "doi": "10.1007/978-3-030-92075-3_22",
+        "catalogId": "EP2020-0476",
+        "catalogRowAtCheck": 21468,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact title and DOI matched. Catalog EP2020-0476 identifies the 2020 preprint; reading uses the ASIACRYPT 2021 chapter. No saved-preprint/chapter PDF equivalence asserted.",
+        "selectionReason": "The original standalone adaptor-signature definition and generalized-channel construction cited by the lab. It supplies the pre-sign/adapt/extract baseline; later refinements and the lab’s precise BIP-340 encoding remain separately documented."
+      },
+      {
+        "doi": "10.1007/3-540-47721-7_12",
+        "catalogId": "CL14559",
+        "catalogRowAtCheck": 38627,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched. Reading uses the 1987 publication of the CRYPTO 1986 proceedings contribution; no later archive year used.",
+        "selectionReason": "Original Fiat–Shamir transformation background for the hash-derived Schnorr challenge. BIP 340 separately fixes tagged hashing, x-only encodings and parity rules; this historical paper does not specify the Bitcoin adaptor layer."
+      }
+    ]
+  },
+  "enrichmentScope": "Four catalog-linked DOI readings for adaptor-signature construction, Schnorr signatures, hash-derived challenges and SHA-256. Original constructions and normative component standards only; existing security refinements and acceptance records remain unchanged."
 }
