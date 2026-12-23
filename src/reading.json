@@ -41,5 +41,29 @@
     "catalogId": "CL14559",
     "checkedUtc": "2026-12-22",
     "note": "Original Fiat–Shamir transformation background for the hash-derived Schnorr challenge. BIP 340 separately fixes tagged hashing, x-only encodings and parity rules; this historical paper does not specify the Bitcoin adaptor layer."
+  },
+  {
+    "label": "Atomic swaps from adaptor signatures",
+    "citation": "Sri AravindaKrishnan Thyagarajan, Giulio Malavolta, Pedro Moreno-Sanchez. Universal Atomic Swaps: Secure Exchange of Coins Across All Blockchains. 2022 IEEE Symposium on Security and Privacy (SP), pp. 1299–1316, 2022.",
+    "doi": "10.1109/sp46214.2022.9833731",
+    "catalogId": "EP2021-1612",
+    "checkedUtc": "2026-12-23",
+    "note": "Builds atomic swaps for Schnorr and ECDSA blockchains from adaptor signatures and time-lock puzzles, with no on-chain script beyond signature verification; Exhibit 2 and the Challenge play the adaptor part of such a swap on two modeled ledgers, where the timelock is only a step counter."
+  },
+  {
+    "label": "Attack on payment paths and anonymous multi-hop locks",
+    "citation": "Giulio Malavolta, Pedro Moreno-Sanchez, Clara Schneidewind, Aniket Kate, Matteo Maffei. Anonymous Multi-Hop Locks for Blockchain Scalability and Interoperability. Network and Distributed System Security Symposium (NDSS 2019), 2019.",
+    "doi": "10.14722/ndss.2019.23330",
+    "catalogId": "EP2018-0472",
+    "checkedUtc": "2026-12-23",
+    "note": "Reports an attack on all major payment-channel networks, the Lightning Network included, that lets an attacker steal the fees of honest intermediaries on the same payment path, and defines anonymous multi-hop locks as the fix, including a construction from ECDSA signatures that needs no scripts; the PTLC exhibit follows the same idea with Schnorr adaptor points, a different point on every hop where an HTLC route repeats one payment hash."
+  },
+  {
+    "label": "Key recovery from reused deterministic nonces",
+    "citation": "Jonas Nick, Tim Ruffing, Yannick Seurin, Pieter Wuille. MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces. ACM CCS 2020, pp. 1717–1731, 2020.",
+    "doi": "10.1145/3372297.3417236",
+    "catalogId": "EP2020-1057",
+    "checkedUtc": "2026-12-23",
+    "note": "Explains why derandomized nonces such as RFC 6979 are unsafe in multi-signatures, where an attacker can make an honest signer produce two different partial signatures with the same nonce and so learn the secret key, and fixes this by deriving each nonce from the message and all signers’ public keys, with a zero-knowledge proof that it was done; Break It shows the same failure with a nonce derived from the message alone, which does not bind T."
   }
 ]

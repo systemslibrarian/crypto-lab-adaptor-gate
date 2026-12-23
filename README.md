@@ -256,19 +256,6 @@ npm run dev
 No environment variables are required. To run the browser gates you also need the
 Playwright browsers: `npx playwright install --with-deps chromium firefox webkit`.
 
-## Related Demos
-
-- [crypto-lab-schnorr-forge](https://systemslibrarian.github.io/crypto-lab-schnorr-forge/) —
-  BIP-340 Schnorr itself. **Start here if `s = k + e·d` is unfamiliar**; this lab assumes it.
-- [crypto-lab-musig-gate](https://systemslibrarian.github.io/crypto-lab-musig-gate/) — the
-  2-of-2 joint key this lab models as a single-key lock.
-- [crypto-lab-frost-threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/) —
-  threshold signing, the t-of-n direction.
-- [crypto-lab-bitcoin-script](https://systemslibrarian.github.io/crypto-lab-bitcoin-script/) —
-  the scripted spending conditions scriptless scripts replace.
-- [crypto-lab-bitcoin-wallet](https://systemslibrarian.github.io/crypto-lab-bitcoin-wallet/) —
-  keys and addresses.
-
 ## Build & Verify
 
 ```bash
@@ -361,12 +348,29 @@ exhibit does one pre-signature at mount and nothing else until you press a butto
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **BIP 340 signature specification.** Pieter Wuille, Jonas Nick, Tim Ruffing. Schnorr Signatures for secp256k1. BIP 340, assigned 2020-01-19. [Official BIP 340](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki). The byte-level signature and verification specification used by the lab.
 - **Schnorr construction.** C. P. Schnorr. Efficient signature generation by smart cards. Journal of Cryptology, 1991, pp. 161-174. [doi:10.1007/BF00196725](https://doi.org/10.1007/BF00196725). The original journal publication of the Schnorr signature construction.
 - **SHA-256 component.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). The defining hash-function specification for the component.
 - **Standalone adaptor-signature construction.** Lukas Aumayr, Oguzhan Ersoy, Andreas Erwig, Sebastian Faust, Kristina Hostáková, Matteo Maffei, Pedro Moreno-Sanchez, Siavash Riahi. Generalized Channels from Limited Blockchain Scripts and Adaptor Signatures. ASIACRYPT 2021, LNCS 13091, pp. 635–664, 2021. [doi:10.1007/978-3-030-92075-3_22](https://doi.org/10.1007/978-3-030-92075-3_22). The original standalone adaptor-signature definition and generalized-channel construction cited by the lab. It supplies the pre-sign/adapt/extract baseline; later refinements and the lab’s precise BIP-340 encoding remain separately documented.
 - **Original Fiat–Shamir approach.** Amos Fiat, Adi Shamir. How To Prove Yourself: Practical Solutions to Identification and Signature Problems. Advances in Cryptology — CRYPTO ’86, LNCS 263, pp. 186–194, 1987. [doi:10.1007/3-540-47721-7_12](https://doi.org/10.1007/3-540-47721-7_12). Original Fiat–Shamir transformation background for the hash-derived Schnorr challenge. BIP 340 separately fixes tagged hashing, x-only encodings and parity rules; this historical paper does not specify the Bitcoin adaptor layer.
+- **Atomic swaps from adaptor signatures.** Sri AravindaKrishnan Thyagarajan, Giulio Malavolta, Pedro Moreno-Sanchez. Universal Atomic Swaps: Secure Exchange of Coins Across All Blockchains. 2022 IEEE Symposium on Security and Privacy (SP), pp. 1299–1316, 2022. [doi:10.1109/sp46214.2022.9833731](https://doi.org/10.1109/sp46214.2022.9833731). Builds atomic swaps for Schnorr and ECDSA blockchains from adaptor signatures and time-lock puzzles, with no on-chain script beyond signature verification; Exhibit 2 and the Challenge play the adaptor part of such a swap on two modeled ledgers, where the timelock is only a step counter.
+- **Attack on payment paths and anonymous multi-hop locks.** Giulio Malavolta, Pedro Moreno-Sanchez, Clara Schneidewind, Aniket Kate, Matteo Maffei. Anonymous Multi-Hop Locks for Blockchain Scalability and Interoperability. Network and Distributed System Security Symposium (NDSS 2019), 2019. [doi:10.14722/ndss.2019.23330](https://doi.org/10.14722/ndss.2019.23330). Reports an attack on all major payment-channel networks, the Lightning Network included, that lets an attacker steal the fees of honest intermediaries on the same payment path, and defines anonymous multi-hop locks as the fix, including a construction from ECDSA signatures that needs no scripts; the PTLC exhibit follows the same idea with Schnorr adaptor points, a different point on every hop where an HTLC route repeats one payment hash.
+- **Key recovery from reused deterministic nonces.** Jonas Nick, Tim Ruffing, Yannick Seurin, Pieter Wuille. MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces. ACM CCS 2020, pp. 1717–1731, 2020. [doi:10.1145/3372297.3417236](https://doi.org/10.1145/3372297.3417236). Explains why derandomized nonces such as RFC 6979 are unsafe in multi-signatures, where an attacker can make an honest signer produce two different partial signatures with the same nonce and so learn the secret key, and fixes this by deriving each nonce from the message and all signers’ public keys, with a zero-knowledge proof that it was done; Break It shows the same failure with a nonce derived from the message alone, which does not bind T.
 
 <!-- END GENERATED FURTHER READING -->
 
-The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+The page and this list share `src/reading.json`, and Related demos below comes from `src/related.json`. Run `npm run reading:write` in the application directory after editing either; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Schnorr Forge](https://systemslibrarian.github.io/crypto-lab-schnorr-forge/)
+- [MuSig Gate](https://systemslibrarian.github.io/crypto-lab-musig-gate/)
+- [FROST Threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/)
+- [Bitcoin Script](https://systemslibrarian.github.io/crypto-lab-bitcoin-script/)
+- [Bitcoin Wallet](https://systemslibrarian.github.io/crypto-lab-bitcoin-wallet/)
+
+<!-- END GENERATED RELATED DEMOS -->

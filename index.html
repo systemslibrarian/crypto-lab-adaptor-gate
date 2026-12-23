@@ -221,27 +221,37 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
       <li><strong>BIP 340 signature specification.</strong> Pieter Wuille, Jonas Nick, Tim Ruffing. Schnorr Signatures for secp256k1. BIP 340, assigned 2020-01-19. <a href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" target="_blank" rel="noopener noreferrer">Official BIP 340</a>. The byte-level signature and verification specification used by the lab.</li>
       <li><strong>Schnorr construction.</strong> C. P. Schnorr. Efficient signature generation by smart cards. Journal of Cryptology, 1991, pp. 161-174. <a href="https://doi.org/10.1007/BF00196725" target="_blank" rel="noopener noreferrer">doi:10.1007/BF00196725</a>. The original journal publication of the Schnorr signature construction.</li>
       <li><strong>SHA-256 component.</strong> National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.180-4</a>. The defining hash-function specification for the component.</li>
       <li><strong>Standalone adaptor-signature construction.</strong> Lukas Aumayr, Oguzhan Ersoy, Andreas Erwig, Sebastian Faust, Kristina Hostáková, Matteo Maffei, Pedro Moreno-Sanchez, Siavash Riahi. Generalized Channels from Limited Blockchain Scripts and Adaptor Signatures. ASIACRYPT 2021, LNCS 13091, pp. 635–664, 2021. <a href="https://doi.org/10.1007/978-3-030-92075-3_22" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-030-92075-3_22</a>. The original standalone adaptor-signature definition and generalized-channel construction cited by the lab. It supplies the pre-sign/adapt/extract baseline; later refinements and the lab’s precise BIP-340 encoding remain separately documented.</li>
       <li><strong>Original Fiat–Shamir approach.</strong> Amos Fiat, Adi Shamir. How To Prove Yourself: Practical Solutions to Identification and Signature Problems. Advances in Cryptology — CRYPTO ’86, LNCS 263, pp. 186–194, 1987. <a href="https://doi.org/10.1007/3-540-47721-7_12" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-47721-7_12</a>. Original Fiat–Shamir transformation background for the hash-derived Schnorr challenge. BIP 340 separately fixes tagged hashing, x-only encodings and parity rules; this historical paper does not specify the Bitcoin adaptor layer.</li>
+      <li><strong>Atomic swaps from adaptor signatures.</strong> Sri AravindaKrishnan Thyagarajan, Giulio Malavolta, Pedro Moreno-Sanchez. Universal Atomic Swaps: Secure Exchange of Coins Across All Blockchains. 2022 IEEE Symposium on Security and Privacy (SP), pp. 1299–1316, 2022. <a href="https://doi.org/10.1109/sp46214.2022.9833731" target="_blank" rel="noopener noreferrer">doi:10.1109/sp46214.2022.9833731</a>. Builds atomic swaps for Schnorr and ECDSA blockchains from adaptor signatures and time-lock puzzles, with no on-chain script beyond signature verification; Exhibit 2 and the Challenge play the adaptor part of such a swap on two modeled ledgers, where the timelock is only a step counter.</li>
+      <li><strong>Attack on payment paths and anonymous multi-hop locks.</strong> Giulio Malavolta, Pedro Moreno-Sanchez, Clara Schneidewind, Aniket Kate, Matteo Maffei. Anonymous Multi-Hop Locks for Blockchain Scalability and Interoperability. Network and Distributed System Security Symposium (NDSS 2019), 2019. <a href="https://doi.org/10.14722/ndss.2019.23330" target="_blank" rel="noopener noreferrer">doi:10.14722/ndss.2019.23330</a>. Reports an attack on all major payment-channel networks, the Lightning Network included, that lets an attacker steal the fees of honest intermediaries on the same payment path, and defines anonymous multi-hop locks as the fix, including a construction from ECDSA signatures that needs no scripts; the PTLC exhibit follows the same idea with Schnorr adaptor points, a different point on every hop where an HTLC route repeats one payment hash.</li>
+      <li><strong>Key recovery from reused deterministic nonces.</strong> Jonas Nick, Tim Ruffing, Yannick Seurin, Pieter Wuille. MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces. ACM CCS 2020, pp. 1717–1731, 2020. <a href="https://doi.org/10.1145/3372297.3417236" target="_blank" rel="noopener noreferrer">doi:10.1145/3372297.3417236</a>. Explains why derandomized nonces such as RFC 6979 are unsafe in multi-signatures, where an attacker can make an honest signer produce two different partial signatures with the same nonce and so learn the secret key, and fixes this by deriving each nonce from the message and all signers’ public keys, with a zero-knowledge proof that it was done; Break It shows the same failure with a nonce derived from the message alone, which does not bind T.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
 
-<footer class="scripture-footer">
-        <p class="footer-links">
-          Related demos:
-          <a href="https://systemslibrarian.github.io/crypto-lab-schnorr-forge/" target="_blank" rel="noopener noreferrer">crypto-lab-schnorr-forge</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-musig-gate/" target="_blank" rel="noopener noreferrer">crypto-lab-musig-gate</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-frost-threshold/" target="_blank" rel="noopener noreferrer">crypto-lab-frost-threshold</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-bitcoin-script/" target="_blank" rel="noopener noreferrer">crypto-lab-bitcoin-script</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-bitcoin-wallet/" target="_blank" rel="noopener noreferrer">crypto-lab-bitcoin-wallet</a>
-        </p>
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-schnorr-forge/">Schnorr Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-musig-gate/">MuSig Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-frost-threshold/">FROST Threshold</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-bitcoin-script/">Bitcoin Script</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-bitcoin-wallet/">Bitcoin Wallet</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+      <footer class="scripture-footer">
         <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>
     </div>

@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-22T04:20:04.374928+00:00",
-  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions, secure-implementation standards, and the swap, payment-path and nonce-reuse research papers added to Further reading on 2026-12-23. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
       "doi": "10.1007/BF00196725",
@@ -82,6 +82,58 @@
       "editionNote": "CRYPTO 1986 proceedings published in 1987. Crossref omits the year; the year follows the publisher citation, not the later online archive date.",
       "catalogRowAtCheck": 38627,
       "catalogIdentityStatus": "Exact DOI and title matched. Reading uses the 1987 publication of the CRYPTO 1986 proceedings contribution; no later archive year used."
+    },
+    {
+      "doi": "10.1109/sp46214.2022.9833731",
+      "title": "Universal Atomic Swaps: Secure Exchange of Coins Across All Blockchains",
+      "authors": [
+        "Sri AravindaKrishnan Thyagarajan",
+        "Giulio Malavolta",
+        "Pedro Moreno-Sánchez"
+      ],
+      "year": 2022,
+      "venue": "2022 IEEE Symposium on Security and Privacy (SP)",
+      "pages": "1299-1316",
+      "catalogId": "EP2021-1612",
+      "citation": "Sri AravindaKrishnan Thyagarajan, Giulio Malavolta, Pedro Moreno-Sanchez. Universal Atomic Swaps: Secure Exchange of Coins Across All Blockchains. 2022 IEEE Symposium on Security and Privacy (SP), pp. 1299–1316, 2022.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp46214.2022.9833731",
+      "editionNote": "Catalog EP2021-1612 carries the 2021 ePrint year (2021/1612) and this DOI; the reading cites the 2022 IEEE S&P paper. Title and first author match the catalog row."
+    },
+    {
+      "doi": "10.14722/ndss.2019.23330",
+      "title": "Anonymous Multi-Hop Locks for Blockchain Scalability and Interoperability",
+      "authors": [
+        "Giulio Malavolta",
+        "Pedro Moreno-Sánchez",
+        "Clara Schneidewind",
+        "Aniket Kate",
+        "Matteo Maffei"
+      ],
+      "year": 2019,
+      "venue": "Network and Distributed System Security Symposium (NDSS 2019)",
+      "catalogId": "EP2018-0472",
+      "citation": "Giulio Malavolta, Pedro Moreno-Sanchez, Clara Schneidewind, Aniket Kate, Matteo Maffei. Anonymous Multi-Hop Locks for Blockchain Scalability and Interoperability. Network and Distributed System Security Symposium (NDSS 2019), 2019.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.14722/ndss.2019.23330",
+      "editionNote": "Catalog EP2018-0472 carries the 2018 ePrint year (2018/472) and this DOI; the reading cites the NDSS 2019 paper. Title and first author match the catalog row."
+    },
+    {
+      "doi": "10.1145/3372297.3417236",
+      "title": "MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces",
+      "authors": [
+        "Jonas Nick",
+        "Tim Ruffing",
+        "Yannick Seurin",
+        "Pieter Wuille"
+      ],
+      "year": 2020,
+      "venue": "Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "1717-1731",
+      "catalogId": "EP2020-1057",
+      "citation": "Jonas Nick, Tim Ruffing, Yannick Seurin, Pieter Wuille. MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces. ACM CCS 2020, pp. 1717–1731, 2020.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3372297.3417236"
     }
   ],
   "otherReferences": [
