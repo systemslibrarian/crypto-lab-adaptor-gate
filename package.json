@@ -17,7 +17,7 @@
     "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
-    "@noble/curves": "^2.5.0",
+    "@noble/curves": "^2.5.1",
     "@noble/hashes": "^2.5.0"
   },
   "devDependencies": {
@@ -25,8 +25,8 @@
     "@playwright/test": "1.64.1",
     "@types/node": "^26.6.12",
     "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
