@@ -261,7 +261,7 @@ Playwright browsers: `npx playwright install --with-deps chromium firefox webkit
 ```bash
 npm run build       # tsc --noEmit && vite build
 npm test            # 10 tests of the Python kit, then 150 unit tests across 12 files (Vitest)
-npm run test:a11y   # 141 browser tests: axe WCAG gate, claims, visual snapshots,
+npm run test:a11y   # 142 browser tests: axe WCAG gate, claims, visual snapshots,
                     # the Python Challenge, and functional flows in 4 browsers
 npm run test:challenge-mutations   # 71 deliberate mistakes in the Challenge rules, each caught by a named test
 ```
@@ -292,18 +292,19 @@ Schnorr adaptor vectors** — neither BIP-327 nor secp256k1-zkp publishes any �
 lab's adaptor fixtures in `src/crypto/fixtures.ts` are self-derived, are never labelled
 official, and are guarded by the independent re-derivation above.
 
-**Browser gates — 141 tests.**
+**Browser gates — 142 tests.**
 
 - `e2e/a11y.spec.ts` — the axe-core WCAG 2.1 A/AA gate, run against the **production
   build** at desktop and 380px. Zero violations and zero `incomplete` findings; contrast is
   additionally computed arithmetically, and the non-text (1.4.11) baseline is **empty**,
   measured for this lab rather than inherited.
-- `e2e/claims.spec.ts` — 45 claims that the page tells the truth: cross-checks between
+- `e2e/claims.spec.ts` — 46 claims that the page tells the truth: cross-checks between
   surfaces, parts-sum-to-whole over the vector classes and fixture rows, and independent
   re-derivations evaluated in the browser with arithmetic sharing no code with the bundle.
   Includes the negative-claim fixture (every check green, funds gone, the limitation on
-  screen), the PTLC causality claims, the URL-state round trip, and the measured assertion
-  that the first meaningful action falls inside a 390x844 viewport.
+  screen), the PTLC causality claims, the URL-state round trip, and the measured assertions
+  that the first meaningful action falls inside a 1280x900 viewport, and that on a 390x844
+  phone the exhibit strip is in the first screen and one tap on it brings that action into view.
 - `e2e/flows.spec.ts` — functional walkthroughs of every exhibit in Chromium, Firefox,
   WebKit and a mobile viewport.
 - `e2e/challenge.spec.ts` — real Python in the page, in Chromium: both solutions, starters and
