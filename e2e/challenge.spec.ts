@@ -115,7 +115,8 @@ test.describe('Python Challenge, this lab', () => {
 
   test('the Challenge is the last tab, the keyboard reaches it, and nothing on the page redraws it', async ({ page }) => {
     await page.goto('.');
-    await expect(page.locator('[role="tab"]').last()).toHaveText('Challenge');
+    // The strip's number (07) is aria-hidden, so the tab is named by its title alone.
+    await expect(page.locator('[role="tab"]').last()).toHaveAccessibleName('Challenge');
     await expect(page.locator('#panel-challenge')).toBeHidden();
     await expect(page.locator('#challenge')).toBeEmpty();
     await page.locator('#tab-relation').focus();

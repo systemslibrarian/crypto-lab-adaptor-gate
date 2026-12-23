@@ -192,14 +192,6 @@ function activate(id: TabId, focusPanel: boolean, push = true): void {
     RENDERERS[id](panel)
     rendered.add(id)
   }
-  // Keep the selected tab in view in the compact mobile scroller -- but only on a
-  // user-initiated change. Doing it on first load scrolled the page 291px past the
-  // hero before anyone had touched it, and it moved the sequential focus start
-  // point so the first Tab press skipped the skip link.
-  if (push && !applying) {
-    const el = tabs.find((t) => t.dataset.panel === id)
-    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }
   if (panel && focusPanel) panel.focus()
   writeUrl(push)
 }
@@ -207,7 +199,13 @@ function activate(id: TabId, focusPanel: boolean, push = true): void {
 function wireTabs(): void {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'))
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => activate(tab.dataset.panel as TabId, false))
+    tab.addEventListener('click', () => {
+      activate(tab.dataset.panel as TabId, false)
+      // A click shows the panel from its top, just under the site header (the panel's
+      // scroll-margin-top). Only on a click: arrow keys keep the focused tab in view, and
+      // the first load does not scroll at all.
+      panelFor(tab.dataset.panel as TabId)?.scrollIntoView({ block: 'start' })
+    })
     tab.addEventListener('keydown', (ev) => {
       const key = ev.key
       let next = -1

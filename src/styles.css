@@ -185,69 +185,93 @@ body {
   }
 }
 
-/* ── Tabs ─────────────────────────────────────────────────────────────────── */
+/* ── Exhibit strip: the tabs, numbered, with Reset all beside them ─────────── */
+/* The nav holds the strip and Reset all, and carries the strip's standard 1.25rem margin,
+   so that margin collapses with the callout's above it as it did before. The 15/64 px under
+   it keeps the exhibits at their old position within a pixel: on a desktop the strip is
+   20 + 49/64 px taller than the old tab row, so with it the exhibits move down exactly 21 px,
+   their text is drawn as before and the visual snapshots stay valid. */
 .tabs {
   display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.6rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 calc(1.25rem + 15px / 64);
 }
-/* One compact row that scrolls horizontally rather than a six-item wall that
-   consumed 155px of a 390px viewport and pushed every exhibit below the fold.
-   No tabindex/role is added to the scroller: its children are the tab buttons,
-   which are focusable, so it stays keyboard reachable and axe's
-   scrollable-region-focusable rule does not fire. Focus and selection both
-   scroll the active tab into view. */
-.tab-list {
-  display: flex;
+.tabs > .exhibit-strip {
   flex: 1 1 auto;
-  gap: 0.4rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  padding-bottom: 0.2rem;
-  scroll-snap-type: x proximity;
-}
-.tab-list > .tab-btn {
-  scroll-snap-align: start;
+  min-width: 0;
 }
 .reset-all {
   flex: 0 0 auto;
   font-size: 0.78rem;
   padding: 0.45rem 0.7rem;
 }
-@media (min-width: 760px) {
-  .tab-list {
-    flex-wrap: wrap;
-    overflow-x: visible;
+@media (max-width: 760px) {
+  .tabs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .reset-all {
+    align-self: flex-end;
   }
 }
-.tab-btn {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  padding: 0.55rem 0.85rem;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius);
+/* The strip. --strip-line is the cell boundary: this lab's --control-border, which reaches
+   3:1 against the page background and against a cell, hovered or not. Each cell draws its
+   own top and left line as a real border (the lab's non-text contrast gate measures borders,
+   not shadows); the list draws the right and bottom edge, so every cell keeps a 3:1 edge. */
+.exhibit-strip { --strip-line: var(--control-border); margin: 0; }
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
   background: var(--surface);
   color: var(--text);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
   cursor: pointer;
-  min-height: 44px;
 }
-.tab-btn:hover {
-  border-color: var(--accent, #35d6bb);
-}
-.tab-btn[aria-selected="true"] {
-  background: color-mix(in oklab, var(--accent, #35d6bb) 18%, var(--surface));
-  border-color: var(--accent, #35d6bb);
-  /* selection is not colour alone: the selected tab also gains a weight and a
-     left marker rendered as text content by the tab renderer */
-  font-weight: 700;
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--text-dim); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent, #35d6bb) 8%, var(--surface)); }
+/* #app here so this beats the page's `#app button:focus-visible`, whose outside ring the
+   strip's rounded clip would cut off. */
+#app .exhibit-strip-item:focus-visible { outline: 2px solid var(--accent, #35d6bb); outline-offset: -2px; }
+.exhibit-strip-item[aria-selected="true"] { border-bottom-color: var(--accent, #35d6bb); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent, #35d6bb); }
+@media (max-width: 760px) {
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 .panel {
   padding: 1.25rem 0 0;
+  /* A tab click scrolls the panel's top to just under the sticky site header, and a
+     #challenge link does the same for the Challenge panel. */
+  scroll-margin-top: 4.25rem;
 }
 .panel:focus-visible {
   outline: 2px solid var(--accent, #35d6bb);
@@ -783,22 +807,6 @@ summary:where(:not(#challenge *)) {
   margin: 0;
 }
 
-/* ── Scripture footer ────────────────────────────────────────────────────── */
-.scripture-footer {
-  margin: 2.5rem 0 0;
-  padding: 1.2rem 0 0;
-  border-top: 1px solid var(--border);
-  color: var(--text-dim);
-  font-size: 0.87rem;
-  text-align: center;
-}
-.scripture-footer p {
-  margin: 0.4rem 0;
-}
-.footer-links a {
-  white-space: nowrap;
-}
-
 /* Motion is tied to an action and never idles. The reduced-motion block cancels
    the transition AND leaves the end state in place, which is the failure mode the
    a11y gate exists to observe. */
@@ -1184,29 +1192,44 @@ tr.row-note td {
 #challenge {
   scroll-margin-top: 5rem;
 }
-/* A little less here, so that no edge of the tab buttons shows below the header. */
-.challenge-shell {
-  scroll-margin-top: 4.25rem;
-}
 /* Many code fonts draw ->, <= and == as one sign, which a beginner cannot type. */
 #challenge,
 #challenge :is(#student-code, input, select, pre, code) {
   font-variant-ligatures: none;
 }
 
-#further-reading, #further-reading * { box-sizing: border-box; }
+/* ── The end of the page: Further reading, Related demos, the verse ──────── */
+/* All three sit in #app after <main>, so they share its column. `#app` stands before the
+   three rules that the page's own `#app p` and `#app a` rules would otherwise outrank. */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
 #further-reading {
-  width: calc(100% - 2rem);
-  max-width: 1100px;
-  margin: 1.5rem auto;
-  padding: 1rem;
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--surface);
-  color: var(--text);
-  overflow-wrap: anywhere;
 }
-#further-reading h2 { margin-top: 0; }
-#further-reading ul { padding-left: 1.25rem; list-style: disc; }
-#further-reading li + li { margin-top: 0.9rem; }
-#further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--text-dim); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+#app .related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent, #35d6bb);
+  text-decoration: none;
+}
+#app .related-demos a:hover,
+#app .related-demos a:focus-visible { border-color: var(--accent, #35d6bb); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--border); color: var(--text-dim); text-align: center; }
+#app .scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
+}

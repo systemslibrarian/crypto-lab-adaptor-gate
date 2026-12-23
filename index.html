@@ -172,7 +172,7 @@
   })();
 </script>
     <div id="app" tabindex="-1">
-      <header class="cl-hero">
+      <div class="cl-hero">
         <div class="cl-hero-main">
           <h1 class="cl-hero-title">Adaptor Gate</h1>
           <p class="cl-hero-sub">BIP-340 Schnorr adaptor signatures · secp256k1</p>
@@ -189,18 +189,18 @@
             it will tell you.
           </p>
         </aside>
-      </header>
-      <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
+      </div>
+      <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
 
       <nav class="tabs" aria-label="Exhibits">
-        <div class="tab-list" role="tablist" aria-label="Adaptor Gate exhibits">
-          <button class="tab-btn" role="tab" id="tab-relation" aria-selected="true" aria-controls="panel-relation" data-panel="relation">Relation</button>
-          <button class="tab-btn" role="tab" id="tab-swap" aria-selected="false" aria-controls="panel-swap" data-panel="swap" tabindex="-1">Swap</button>
-          <button class="tab-btn" role="tab" id="tab-ptlc" aria-selected="false" aria-controls="panel-ptlc" data-panel="ptlc" tabindex="-1">PTLC</button>
-          <button class="tab-btn" role="tab" id="tab-break" aria-selected="false" aria-controls="panel-break" data-panel="break" tabindex="-1">Break It</button>
-          <button class="tab-btn" role="tab" id="tab-vectors" aria-selected="false" aria-controls="panel-vectors" data-panel="vectors" tabindex="-1">Vectors</button>
-          <button class="tab-btn" role="tab" id="tab-honesty" aria-selected="false" aria-controls="panel-honesty" data-panel="honesty" tabindex="-1">Honesty</button>
-          <button class="tab-btn" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1">Challenge</button>
+        <div class="exhibit-strip" role="tablist" aria-label="Adaptor Gate exhibits">
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-relation" aria-selected="true" aria-controls="panel-relation" data-panel="relation"><span class="exhibit-strip-num" aria-hidden="true">01</span> Relation</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-swap" aria-selected="false" aria-controls="panel-swap" data-panel="swap" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span> Swap</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-ptlc" aria-selected="false" aria-controls="panel-ptlc" data-panel="ptlc" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span> PTLC</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-break" aria-selected="false" aria-controls="panel-break" data-panel="break" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span> Break It</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-vectors" aria-selected="false" aria-controls="panel-vectors" data-panel="vectors" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span> Vectors</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-honesty" aria-selected="false" aria-controls="panel-honesty" data-panel="honesty" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span> Honesty</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">07</span> Challenge</button>
         </div>
         <button type="button" class="btn btn-secondary reset-all" id="btn-reset-all">Reset all</button>
       </nav>

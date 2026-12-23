@@ -758,8 +758,9 @@ test.describe('Page-level honesty checks', () => {
 
     const withoutAccent = await page.evaluate(() => {
       document.documentElement.style.setProperty('--accent', 'initial')
+      // The selected tab's accent is its underline, the bottom border of the exhibit strip.
       const el = document.querySelector('.tab-btn[aria-selected="true"]') as HTMLElement | null
-      const painted = el ? getComputedStyle(el).borderTopColor : ''
+      const painted = el ? getComputedStyle(el).borderBottomColor : ''
       document.documentElement.style.removeProperty('--accent')
       return painted
     })
@@ -767,7 +768,7 @@ test.describe('Page-level honesty checks', () => {
     expect(withoutAccent).not.toBe('')
     const tabBorder = await page
       .locator('.tab-btn[aria-selected="true"]')
-      .evaluate((n) => getComputedStyle(n).borderTopColor)
+      .evaluate((n) => getComputedStyle(n).borderBottomColor)
     expect(tabBorder).not.toBe('rgba(0, 0, 0, 0)')
     expect(tabBorder).not.toBe('')
   })
@@ -919,16 +920,34 @@ test.describe('Time to the insight', () => {
     ).toHaveCount(1)
   })
 
-  test('the primary action is inside the first 390x844 viewport', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
+  test('the primary action is inside the first 1280x900 viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
     await boot(page)
     const y = await page.locator('#btn-run').evaluate((e) => {
       const r = e.getBoundingClientRect()
-      return r.top + window.scrollY
+      return r.bottom + window.scrollY
     })
-    expect(y, 'the first meaningful action must be visible without scrolling').toBeLessThan(844)
+    expect(y, 'the first meaningful action must be visible without scrolling').toBeLessThanOrEqual(900)
     // and the page has not been scrolled for the reader
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
+  test('on a 390x844 phone the exhibit strip is in the first screen, and one tap shows the primary action', async ({ page }) => {
+    // The page layout shared by every lab puts the hero, the Challenge callout and the
+    // exhibit strip (a grid of two columns on a phone, never a sideways scroller) above the
+    // exhibits, so on a phone the first exhibit starts just below the first screen. The
+    // strip that opens every exhibit must be on that screen, and one tap on it must bring the
+    // primary action into view.
+    await page.setViewportSize({ width: 390, height: 844 })
+    await boot(page)
+    // the page has not been scrolled for the reader
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    const stripBottom = await page
+      .locator('.exhibit-strip')
+      .evaluate((e) => e.getBoundingClientRect().bottom + window.scrollY)
+    expect(stripBottom, 'the exhibit strip must be visible without scrolling').toBeLessThanOrEqual(844)
+    await page.getByRole('tab', { name: /^Relation$/ }).click()
+    await expect(page.locator('#btn-run')).toBeInViewport({ ratio: 1 })
   })
 
   test('raw hex is optional detail, not the opening experience', async ({ page }) => {
