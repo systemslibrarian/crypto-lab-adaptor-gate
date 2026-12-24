@@ -260,7 +260,7 @@ Playwright browsers: `npx playwright install --with-deps chromium firefox webkit
 
 ```bash
 npm run build       # tsc --noEmit && vite build
-npm test            # 10 tests of the Python kit, then 150 unit tests across 12 files (Vitest)
+npm test            # 17 tests of the Python kit, then 150 unit tests across 12 files (Vitest)
 npm run test:a11y   # 142 browser tests: axe WCAG gate, claims, visual snapshots,
                     # the Python Challenge, and functional flows in 4 browsers
 npm run test:challenge-mutations   # 71 deliberate mistakes in the Challenge rules, each caught by a named test
