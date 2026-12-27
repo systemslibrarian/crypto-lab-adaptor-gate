@@ -567,9 +567,13 @@ test.describe('PTLC — decorrelation is measured, not drawn', () => {
     ).not.toHaveCount(0)
 
     // and the headline verdict agrees with both
-    await expect(
-      page.locator('#panel-ptlc .verdict').filter({ hasText: 'Per-hop decorrelation holds' }),
-    ).toHaveCount(1)
+    const headline = page
+      .locator('#panel-ptlc .verdict')
+      .filter({ hasText: 'Per-hop decorrelation holds' })
+    await expect(headline).toHaveCount(1)
+    // The counts compare identifiers only, so the verdict must not promise more than that.
+    await expect(headline).toContainText('can still link the two hops')
+    await expect(headline).not.toContainText('at all')
     // MUTATION TARGET: zero the blinding scalars in crypto/ptlc.ts
     // defaultPtlcPath. All three points collapse to one and this fails.
   })

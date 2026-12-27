@@ -261,7 +261,7 @@ function strips(): HTMLElement {
       ? verdict(
           'pass',
           'Per-hop decorrelation holds — computed from both strips',
-          `${run.distinctPtlcPoints} distinct adaptor points across ${run.hops.length} hops, against ${run.distinctHtlcHashes} distinct hash. An observer of hop 1 and hop ${run.hops.length} can match the HTLC values by equality and cannot match the PTLC values at all.`,
+          `${run.distinctPtlcPoints} distinct adaptor points across ${run.hops.length} hops, against ${run.distinctHtlcHashes} distinct hash. An observer of hop 1 and hop ${run.hops.length} can match the HTLC hashes because they are equal. The adaptor points give no such match. This compares identifiers only: amounts, timing and route can still link the two hops.`,
         )
       : verdict('fail', 'Decorrelation does not hold in this run', 'Counts are printed above.'),
   )
