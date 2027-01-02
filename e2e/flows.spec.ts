@@ -25,6 +25,7 @@ test.describe('tabs', () => {
       ['Relation', '#panel-relation'],
       ['Swap', '#panel-swap'],
       ['PTLC', '#panel-ptlc'],
+      ['Channel', '#panel-channel'],
       ['Break It', '#panel-break'],
       ['Vectors', '#panel-vectors'],
       ['Honesty', '#panel-honesty'],
@@ -187,7 +188,7 @@ test.describe('layout', () => {
   test('no horizontal scrolling at 380px on any exhibit', async ({ page }) => {
     await page.setViewportSize({ width: 380, height: 800 })
     await boot(page)
-    const tabs = ['Relation', 'Swap', 'PTLC', 'Break It', 'Vectors', 'Honesty', 'Challenge']
+    const tabs = ['Relation', 'Swap', 'PTLC', 'Channel', 'Break It', 'Vectors', 'Honesty', 'Challenge']
     for (const name of tabs) {
       await page.getByRole('tab', { name }).click()
       const overflow = await page.evaluate(() => {
@@ -211,5 +212,25 @@ test.describe('PTLC, end to end', () => {
     await expect(page.locator('#panel-ptlc .pill-fail').filter({ hasText: 'BLOCKED' })).toHaveCount(3)
     await page.locator('#btn-ptlc-reset').click()
     await expect(page.locator('#panel-ptlc .pill-fail').filter({ hasText: 'BLOCKED' })).toHaveCount(0)
+  })
+})
+
+test.describe('Channel, end to end', () => {
+  test('the three endings are reachable and each reaches its own verdict', async ({ page }) => {
+    await boot(page)
+    await page.getByRole('tab', { name: 'Channel' }).click()
+    await page.locator('#btn-channel-next').click()
+    await expect(page.locator('#channel-steps .step')).toHaveCount(2)
+    await page.locator('#btn-channel-all').click()
+    await expect(page.locator('#panel-channel .verdict-pass')).toContainText('latest state paid out')
+    await page.locator('#channel-close-watched').check()
+    await page.locator('#btn-channel-all').click()
+    await expect(page.locator('#panel-channel .verdict-pass')).toContainText('BOB TOOK ALL')
+    await page.locator('#channel-close-offline').check()
+    await page.locator('#btn-channel-all').click()
+    await expect(page.locator('#panel-channel .verdict-alarm')).toContainText('REVOKED STATE WON')
+    await page.locator('#btn-channel-reset').click()
+    await expect(page.locator('#channel-close-honest')).toBeChecked()
+    await expect(page.locator('#channel-steps .step')).toHaveCount(1)
   })
 })

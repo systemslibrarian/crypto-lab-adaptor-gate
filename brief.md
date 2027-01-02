@@ -239,3 +239,16 @@ statement.
   (host is `.net`, not `.com`). The construction itself first appeared in Poelstra,
   *Lightning in Scriptless Scripts*, mimblewimble mailing list, 20 March 2017. Background only,
   never cited as a spec.
+---
+
+## Extension, 2027-01-01 — payment-channel revocation and penalty
+
+Roadmap row: *Adaptor Gate | Payment-channel revocation and penalty (Payment Channels
+cluster).* Added as exhibit 4, **Channel**, between PTLC and Break It. This widens the
+original scope in two places, deliberately and only for that exhibit: it models channel
+state (the PTLC exhibit still does not), and it enforces a relative timelock as a
+block-height counter (the swap's timelock is still a step counter). It does not make the lab
+a Lightning implementation, and it uses no adaptor signatures: the adaptor-signature
+punishment of generalized channels is the exhibit's stated extension seam. Sources, design
+decisions, the negative claims, the baseline and the mutations are recorded in
+`docs/decisions-channel.md`.

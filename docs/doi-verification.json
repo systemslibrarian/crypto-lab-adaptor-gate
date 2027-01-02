@@ -157,6 +157,53 @@
       "dateKind": "Assigned date in the BIP header",
       "catalogIdentityStatus": "Unresolved after bounded title searches; no catalog identity assigned.",
       "officialMetadataSource": "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0340.mediawiki"
+    },
+    {
+      "label": "Revocable payment channels",
+      "citation": "Joseph Poon, Thaddeus Dryja. The Bitcoin Lightning Network: Scalable Off-Chain Instant Payments. Draft version 0.5.9.2, 14 January 2016.",
+      "doi": null,
+      "catalogId": null,
+      "checkedUtc": "2027-01-01",
+      "officialSource": "https://lightning.network/lightning-network-paper.pdf",
+      "linkLabel": "Lightning Network paper (PDF)",
+      "noDoiReason": "A self-published technical report with no DOI; no DOI-bearing record of it was found in OpenAlex or Crossref, so its title, draft version and date are retained.",
+      "note": "Introduces revocable commitments and the breach remedy: after a channel update each side can revoke the old state, and a party who broadcasts a revoked state loses the whole channel balance to the counterparty, provided the counterparty acts within the agreed number of blocks; the Channel exhibit plays all three endings on modeled transactions.",
+      "title": "The Bitcoin Lightning Network: Scalable Off-Chain Instant Payments",
+      "authors": [
+        "Joseph Poon",
+        "Thaddeus Dryja"
+      ],
+      "date": "2016-01-14",
+      "dateKind": "Date on the title page of draft version 0.5.9.2 (the PDF's creation date agrees)",
+      "doiSearch": "OpenAlex title search and Crossref bibliographic query on 2027-01-01 returned only later papers about the Lightning Network, none of them this report.",
+      "catalogIdentityStatus": "Not found in the owner's Drive library by title searches ('Lightning Network', 'Off-Chain Instant Payments') on 2027-01-01; the report has no ePrint number and no local copy was compared. No catalog identity assigned.",
+      "officialMetadataSource": "https://lightning.network/lightning-network-paper.pdf",
+      "usedFor": "Channel exhibit: revocable commitments, the breach remedy, and the point that the penalty only holds within the agreed delay."
+    },
+    {
+      "label": "Lightning key derivation and test vectors",
+      "citation": "Lightning Network developers. BOLT #3: Bitcoin Transaction and Script Formats. lightning/bolts, 03-transactions.md, commit 191462825ae341f0a27098765c075f01ca9bc6c2 (2026-10-19).",
+      "doi": null,
+      "catalogId": null,
+      "checkedUtc": "2027-01-01",
+      "officialSource": "https://github.com/lightning/bolts/blob/191462825ae341f0a27098765c075f01ca9bc6c2/03-transactions.md",
+      "linkLabel": "BOLT #3 at a fixed commit",
+      "noDoiReason": "A specification maintained in a Git repository with no DOI; it is cited at the fixed commit whose Appendix D and E text this lab vendors.",
+      "note": "Specifies the per-commitment secrets, the revocationpubkey and delayed-key derivations and the to_self_delay output the Channel exhibit uses, and publishes the Appendix D and Appendix E test vectors the exhibit runs live; BOLT #3 itself signs with ECDSA in Bitcoin scripts, where this lab signs modeled transactions with BIP-340.",
+      "title": "BOLT #3: Bitcoin Transaction and Script Formats",
+      "authors": [
+        "Lightning Network developers (lightning/bolts)"
+      ],
+      "date": "2026-10-19",
+      "dateKind": "Committer date of the pinned commit 191462825ae341f0a27098765c075f01ca9bc6c2",
+      "vendoredExcerpt": {
+        "file": "src/vectors/bolt3-appendix-d-e.md",
+        "lines": "1723-2000",
+        "sha256": "f8850265a8544fd4d77e75a6295f14ba6c551ffb2ee1ecf9020d87125069dc32"
+      },
+      "catalogIdentityStatus": "A specification, not a paper; no catalog identity sought.",
+      "officialMetadataSource": "https://github.com/lightning/bolts/blob/191462825ae341f0a27098765c075f01ca9bc6c2/03-transactions.md",
+      "usedFor": "Channel exhibit: per-commitment secrets (Appendix D), revocation and delayed key derivation (Appendix E), to_self_delay."
     }
   ],
   "catalogSelection": {
@@ -197,5 +244,9 @@
       }
     ]
   },
-  "enrichmentScope": "Four catalog-linked DOI readings for adaptor-signature construction, Schnorr signatures, hash-derived challenges and SHA-256. Original constructions and normative component standards only; existing security refinements and acceptance records remain unchanged."
+  "enrichmentScope": "Four catalog-linked DOI readings for adaptor-signature construction, Schnorr signatures, hash-derived challenges and SHA-256. Original constructions and normative component standards only; existing security refinements and acceptance records remain unchanged.",
+  "channelExtension": {
+    "checkedUtc": "2027-01-01",
+    "scope": "Two no-DOI references added with the Channel exhibit. The existing DOI records above were not re-checked. Aumayr et al. (already listed) is cited again by the Channel exhibit for its generalized-channel punishment, read from the owner's Drive copy EP2020-0476 (Section 3 and Fig. 3)."
+  }
 }

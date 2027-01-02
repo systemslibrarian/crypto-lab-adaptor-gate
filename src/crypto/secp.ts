@@ -72,6 +72,26 @@ export function xOnly(pt: Pt, label = 'point'): XOnly {
   return numTo32(pt.x)
 }
 
+/**
+ * 33-byte compressed SEC encoding (0x02/0x03 || x), refusing the identity. BOLT #3
+ * hashes and publishes points in this form; BIP-340 uses only the x-only half.
+ */
+export function compressed(pt: Pt, label = 'point'): Uint8Array {
+  assertNotIdentity(pt, label)
+  const out = new Uint8Array(33)
+  out[0] = hasEvenY(pt) ? 0x02 : 0x03
+  out.set(numTo32(pt.x), 1)
+  return out
+}
+
+/** Decode a 33-byte compressed point through the library's strict parser. */
+export function fromCompressed(bytes: Uint8Array, label = 'point'): Pt {
+  if (bytes.length !== 33 || (bytes[0] !== 0x02 && bytes[0] !== 0x03)) {
+    throw new CryptoInputError(`${label} must be a 33-byte compressed point`)
+  }
+  return assertNotIdentity(Point.fromBytes(bytes), label)
+}
+
 /** Parity of a point's y, refusing the identity. */
 export function parityOf(pt: Pt, label = 'point'): SumParity {
   assertNotIdentity(pt, label)

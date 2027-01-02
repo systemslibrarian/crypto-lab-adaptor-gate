@@ -1,4 +1,4 @@
-// Exhibit 4 -- Break it (brief act 7): the nonce-reuse key recovery, and the
+// Exhibit 5 -- Break it (brief act 7): the nonce-reuse key recovery, and the
 // wrong-T rejection.
 //
 // The attack calls the same preSign the honest path calls. The ONLY thing that

@@ -4,3 +4,6 @@
 # eol normalisation changes its bytes and breaks that pin -- on a fresh clone only,
 # which means CI and not the machine that wrote it. Keep it untouched.
 src/vectors/bip340-test-vectors.csv -text
+# The BOLT #3 Appendix D/E excerpt is vendored byte-for-byte the same way (LF, with the
+# specification's own tabs), and its sha256 is pinned in src/crypto/bolt3-vectors.ts.
+src/vectors/bolt3-appendix-d-e.md -text

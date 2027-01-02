@@ -739,7 +739,7 @@ test.describe('Page-level honesty checks', () => {
     // A class rule setting `display` outranks the UA [hidden] rule, so an element
     // can paint while the code believes it is hidden. Check computed style, not
     // the attribute.
-    for (const id of ['swap', 'ptlc', 'break', 'vectors', 'honesty']) {
+    for (const id of ['swap', 'ptlc', 'channel', 'break', 'vectors', 'honesty']) {
       const shown = await page
         .locator(`#panel-${id}`)
         .evaluate((n) => getComputedStyle(n).display !== 'none' || n.getBoundingClientRect().height > 0)
@@ -1006,5 +1006,217 @@ test.describe('URL state survives refresh and Back', () => {
     // the deliberately broken mode is off again
     await page.getByRole('tab', { name: /^Break It$/ }).click()
     await expect(page.locator('#naive-nonce')).not.toBeChecked()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Channel -- revocation and penalty. SHA-256 comes from the browser's own
+// crypto.subtle and the curve from INDEPENDENT_CHECK, so neither shares code with
+// the bundle's @noble libraries.
+// ---------------------------------------------------------------------------
+const CHANNEL_CHECK = `(async () => {
+  const lib = ${INDEPENDENT_CHECK};
+  const h2b = (h) => Uint8Array.from(h.match(/../g).map((x) => parseInt(x, 16)));
+  const b2h = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  const sha = async (...parts) => {
+    const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', all));
+  };
+  const num = (b) => BigInt('0x' + (b2h(b) || '0'));
+  const hex64 = (v) => v.toString(16).padStart(64, '0');
+  const dec = (h) => { const p = lib.liftX(BigInt('0x' + h.slice(2))); return h.startsWith('03') ? { x: p.x, y: lib.m(-p.y, lib.P) } : p; };
+  const enc = (p) => (p.y % 2n === 0n ? '02' : '03') + hex64(p.x);
+  const revocationPubkey = async (baseHex, pcpHex) => {
+    const B = dec(baseHex), P = dec(pcpHex);
+    const t1 = lib.m(num(await sha(h2b(baseHex), h2b(pcpHex))), lib.N);
+    const t2 = lib.m(num(await sha(h2b(pcpHex), h2b(baseHex))), lib.N);
+    return enc(lib.add(lib.mul(t1, B), lib.mul(t2, P)));
+  };
+  const bip340Verify = async (sigHex, msgHex, pkxHex) => {
+    const tag = await sha(new TextEncoder().encode('BIP0340/challenge'));
+    const r = BigInt('0x' + sigHex.slice(0, 64)), s = BigInt('0x' + sigHex.slice(64));
+    if (s >= lib.N) return false;
+    const P = lib.liftX(BigInt('0x' + pkxHex));
+    const e = lib.m(num(await sha(tag, tag, h2b(sigHex.slice(0, 64)), h2b(pkxHex), h2b(msgHex))), lib.N);
+    const eP = lib.mul(e, P);
+    const R = lib.add(lib.mul(s, lib.G), eP ? { x: eP.x, y: lib.m(-eP.y, lib.P) } : null);
+    return !!R && R.y % 2n === 0n && R.x === r;
+  };
+  return { lib, enc, dec, revocationPubkey, bip340Verify, hex64 };
+})()`
+
+async function openChannel(page: Page, close: 'honest' | 'watched' | 'offline'): Promise<void> {
+  await boot(page)
+  await page.getByRole('tab', { name: /^Channel$/ }).click()
+  await page.locator(`#channel-close-${close}`).check()
+  await page.locator('#btn-channel-all').click()
+}
+
+test.describe('Channel — revocation and penalty', () => {
+  test('NEGATIVE CLAIM: a fully valid revoked broadcast loses everything', async ({ page }) => {
+    // Template §4.1d, all three assertions.
+    // 1. THE FIXTURE IS REACHED THROUGH THE UI.
+    await openChannel(page, 'watched')
+
+    // 2. EVERY CHECK THE CHAIN ENFORCED ON THE BROADCAST IS GREEN, read off the rows.
+    const rows = page.locator('#channel-broadcast-checks li')
+    await expect(rows).toHaveCount(6)
+    await expect(page.locator('#channel-broadcast-checks [data-enforced="false"]')).toHaveCount(0)
+    await expect(page.locator('#channel-broadcast-checks [data-enforced="true"] .pill-ok')).toHaveCount(6)
+    await expect(page.locator('#channel-checks-summary')).toContainText('6 of 6 checks pass')
+
+    // ...and yet the cheater ends with nothing: 100,000 to Bob, against the agreed 20/80.
+    await expect(page.locator('#panel-channel .verdict-pass')).toContainText('BOB TOOK ALL 100,000 SAT')
+    await expect(page.locator('#channel-final')).toContainText('on the chain: Alice 0 sat, Bob 100,000 sat')
+    await expect(page.locator('#channel-final')).toContainText('last agreed state: Alice 20,000 sat, Bob 80,000 sat')
+
+    // 3. THE LIMITATION IS ON SCREEN, outside any disclosure.
+    const claim = page.locator('#channel-negative-claim')
+    await expect(claim).toBeVisible()
+    await expect(claim).toContainText('What this does NOT prove')
+    await expect(claim).toContainText('validity is not finality in a revocable channel')
+    expect(await claim.evaluate((n) => !!n.closest('details'))).toBe(false)
+    // MUTATION TARGETS: scripts/channel-mutations.mjs breaks the penalty key, the
+    // double-spend rule and the payout; each turns this state into something else.
+  })
+
+  test('SCOPED: every check passes, the key is right, and the revoked state still wins offline', async ({ page }) => {
+    await openChannel(page, 'offline')
+    await expect(page.locator('#channel-broadcast-checks [data-enforced="false"]')).toHaveCount(0)
+    await expect(page.locator('#channel-broadcast-checks [data-enforced="true"]')).toHaveCount(6)
+    await expect(page.locator('#panel-channel .verdict-alarm')).toContainText('ALICE TOOK 50,000 SAT MORE THAN SHE WAS OWED')
+    await expect(page.locator('#channel-final')).toContainText('on the chain: Alice 70,000 sat, Bob 30,000 sat')
+    const claim = page.locator('#channel-offline-claim')
+    await expect(claim).toBeVisible()
+    await expect(claim).toContainText('Revocation deters only a counterparty who is watching')
+    expect(await claim.evaluate((n) => !!n.closest('details'))).toBe(false)
+
+    // The heights on screen: the delayed sweep landed exactly to_self_delay after
+    // confirmation, one block after a refused early attempt, and Bob came back later.
+    const heights = await page.locator('#channel-steps .step').evaluateAll((els) =>
+      els.map((e) => ({ h: e.getAttribute('data-height'), t: e.querySelector('.step-title')!.textContent!, s: e.querySelector('.step-status')!.textContent! })),
+    )
+    const conf = Number(heights.find((x) => /broadcasts revoked state 0/.test(x.t))!.h)
+    const early = heights.find((x) => /sweep her output early/.test(x.t))!
+    const sweep = heights.find((x) => /The delay has passed/.test(x.t))!
+    const back = heights.find((x) => /Bob comes back/.test(x.t))!
+    await openAllInspects(page, '#panel-channel')
+    const delay = Number(await fieldFull(page, '#panel-channel', 'TO_SELF_DELAY'))
+    expect(Number(early.h)).toBe(conf + delay - 1)
+    expect(early.s).toBe('REFUSED')
+    expect(Number(sweep.h)).toBe(conf + delay)
+    expect(Number(back.h)).toBeGreaterThan(conf + delay)
+    expect(back.s).toBe('REFUSED')
+  })
+
+  test('the honest close is unpunishable and pays out the latest state', async ({ page }) => {
+    await openChannel(page, 'honest')
+    await expect(page.locator('#panel-channel tr[data-revoked="true"]')).toHaveCount(2)
+    await expect(page.locator('#panel-channel tr[data-revoked="false"]')).toHaveCount(1)
+    await expect(page.locator('#panel-channel tr[data-revoked="false"]')).toHaveAttribute('data-state', '2')
+    await expect(page.locator('#channel-steps')).toContainText('no revocation secret for state 2 was ever revealed')
+    await expect(page.locator('#channel-final')).toContainText('on the chain: Alice 20,000 sat, Bob 80,000 sat')
+    await expect(page.locator('#channel-negative-claim')).toHaveCount(0)
+  })
+
+  test('the revocation key on the output is re-derived independently from the points on screen', async ({ page }) => {
+    await openChannel(page, 'watched')
+    await openAllInspects(page, '#panel-channel')
+    const base = await fieldFull(page, '#panel-channel', "BOB'S REVOCATION BASEPOINT")
+    const pcp = await fieldFull(page, '#panel-channel', 'PER-COMMITMENT POINT FOR THIS STATE')
+    const rev = await fieldFull(page, '#panel-channel', 'REVOCATIONPUBKEY ON TO_LOCAL')
+    const secret0 = await fieldFull(page, '#panel-channel', 'SECRET ALICE REVEALED FOR STATE 0')
+    const priv = await fieldFull(page, '#panel-channel', 'REVOCATIONPRIVKEY BOB DERIVED')
+    const r = await page.evaluate(
+      async ([code, base, pcp, secret0, priv]) => {
+        const k = await eval(code)
+        return {
+          rev: await k.revocationPubkey(base, pcp),
+          // the revealed secret is the one behind the per-commitment point
+          pcpFromSecret: k.enc(k.lib.mul(BigInt('0x' + secret0), k.lib.G)),
+          pubFromPriv: k.enc(k.lib.mul(BigInt('0x' + priv), k.lib.G)),
+        }
+      },
+      [CHANNEL_CHECK, base, pcp, secret0, priv] as const,
+    )
+    expect(r.rev).toBe(rev)
+    expect(r.pcpFromSecret).toBe(pcp)
+    expect(r.pubFromPriv).toBe(rev)
+  })
+
+  test('the penalty signature verifies under the revocation key by an independent BIP-340 verifier', async ({ page }) => {
+    await openChannel(page, 'watched')
+    await openAllInspects(page, '#panel-channel')
+    const rev = await fieldFull(page, '#panel-channel', 'REVOCATIONPUBKEY ON TO_LOCAL')
+    const delayed = await fieldFull(page, '#panel-channel', 'LOCAL_DELAYEDPUBKEY ON TO_LOCAL')
+    const msg = await fieldFull(page, '#panel-channel', 'PENALTY SWEEP MESSAGE')
+    const sig = await fieldFull(page, '#panel-channel', 'PENALTY SIGNATURE')
+    const digest = await fieldFull(page, '#panel-channel', 'COMMITMENT DIGEST')
+    const aPk = await fieldFull(page, '#panel-channel', "ALICE'S FUNDING KEY (X-ONLY)")
+    const bPk = await fieldFull(page, '#panel-channel', "BOB'S FUNDING KEY (X-ONLY)")
+    const aSig = await fieldFull(page, '#panel-channel', "ALICE'S FUNDING SIGNATURE")
+    const bSig = await fieldFull(page, '#panel-channel', "BOB'S FUNDING SIGNATURE")
+    const r = await page.evaluate(
+      async ([code, rev, delayed, msg, sig, digest, aPk, bPk, aSig, bSig]) => {
+        const k = await eval(code)
+        return {
+          underRevocation: await k.bip340Verify(sig, msg, rev.slice(2)),
+          underDelayed: await k.bip340Verify(sig, msg, delayed.slice(2)),
+          alice: await k.bip340Verify(aSig, digest, aPk),
+          bob: await k.bip340Verify(bSig, digest, bPk),
+          crossed: await k.bip340Verify(aSig, digest, bPk),
+        }
+      },
+      [CHANNEL_CHECK, rev, delayed, msg, sig, digest, aPk, bPk, aSig, bSig] as const,
+    )
+    expect(r.underRevocation).toBe(true)
+    expect(r.underDelayed).toBe(false)
+    // both funding signatures on the revoked commitment are genuinely valid
+    expect(r.alice).toBe(true)
+    expect(r.bob).toBe(true)
+    expect(r.crossed).toBe(false)
+  })
+
+  test('the BOLT #3 vector table: counts agree with rows, and Appendix E is re-derived independently', async ({ page }) => {
+    await openChannel(page, 'honest')
+    await openAllInspects(page, '#panel-channel')
+    const rows = await page.locator('#channel-kat-table tbody tr').evaluateAll((trs) =>
+      trs.map((tr) => {
+        const td = tr.querySelectorAll('td')
+        return { name: tr.querySelector('th')!.textContent!, exp: td[0].getAttribute('data-full')!, got: td[1].getAttribute('data-full')!, badge: td[2].textContent! }
+      }),
+    )
+    // 6 Appendix E rows + 5 generation + 9 storage sequences
+    expect(rows).toHaveLength(20)
+    for (const r of rows) expect(/match/.test(r.badge) && !/MISMATCH/.test(r.badge), r.name).toBe(r.exp === r.got)
+    const pass = rows.filter((r) => r.exp === r.got).length
+    await expect(page.locator('#channel-kat-summary')).toHaveText(`${pass} of ${rows.length} rows match the specification.`)
+    expect(pass).toBe(20)
+
+    // Appendix E, typed here from the specification text, recomputed in the page
+    // without the bundle, and compared with the page's COMPUTED column.
+    const E = {
+      basePoint: '036d6caac248af96f6afa7f904f550253a0f3ef3f5aa2fe6838a95b216691468e2',
+      pcp: '025f7117a78150fe2ef97db7cfc83bd57b2e2c0d0dd25eaf467a4a1c2a45ce1486',
+      revocationpubkey: '02916e326636d19c33f13e8c0c3a03dd157f332f3e99c317c141dd865eb01f8ff0',
+    }
+    const independent = await page.evaluate(
+      async ([code, b, p]) => (await eval(code)).revocationPubkey(b, p),
+      [CHANNEL_CHECK, E.basePoint, E.pcp] as const,
+    )
+    expect(independent).toBe(E.revocationpubkey)
+    const row = rows.find((r) => r.name === 'E: derivation of revocation pubkey from basepoint and per_commitment_point')!
+    expect(row.got).toBe(independent)
+  })
+
+  test('the channel state is linkable and survives a reload', async ({ page }) => {
+    await openChannel(page, 'offline')
+    const hash = await page.evaluate(() => location.hash)
+    expect(hash).toContain('e=channel')
+    expect(hash).toContain('close=offline')
+    await page.reload()
+    await expect(page.locator('#channel-close-offline')).toBeChecked()
+    await expect(page.locator('#channel-offline-claim')).toBeVisible()
   })
 })

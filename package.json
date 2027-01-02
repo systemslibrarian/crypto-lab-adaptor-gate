@@ -12,6 +12,7 @@
     "test:unit": "vitest run",
     "test:python": "python3 -B -m unittest discover -s python/tests",
     "test:challenge-mutations": "node scripts/check-challenge-mutations.mjs",
+    "test:channel-mutations": "node scripts/check-challenge-mutations.mjs channel",
     "test:a11y": "playwright test",
     "reading:write": "node scripts/reading-sync.mjs write",
     "reading:check": "node scripts/reading-sync.mjs check"

@@ -29,6 +29,14 @@ the secret are **the same act**. Atomic swaps and PTLCs are applications of that
 fact rather than separate topics, and both are built here on top of the same four
 functions.
 
+The **Channel** exhibit turns to what payment channels do with old states. A two-party
+channel moves from state to state; at each move both sides hand over the revocation secret
+for the state they are leaving, Poon–Dryja style, with BOLT #3's own per-commitment secrets
+and revocation-key derivation (checked against its published Appendix D and E vectors). A
+revoked state stays perfectly valid, so the exhibit broadcasts one and plays three endings:
+an honest close, a cheat caught inside `to_self_delay` where the victim takes everything,
+and a cheat where the victim was offline past the delay and the old state wins.
+
 In the **Challenge** tab you write the program yourself: Python that compares a pre-signature with
 the published signature to find `t`, and then uses `t` to complete another pre-signature. The page measures how often your
 program is right. This is the purpose of an adaptor signature, not a break of one.
@@ -63,7 +71,9 @@ anything of value.
 | **Modeled** | The ledgers — deterministic state machines whose spend condition is "a valid BIP-340 signature under key `P` over this message". The signature check is real; there is no chain, script, mempool or fee. A real deployment would lock coins in a 2-of-2 joint key with a timelocked refund (see MuSig Gate); this lab models the lock so the adaptor arithmetic stays in view. |
 | **Modeled** | Timelocks — a step counter enabling a refund path, not a consensus mechanism. |
 | **Modeled** | PTLC routing — three hops, real pre-signatures, no channel state, fees, network or onion routing. |
-| **Not built** | ECDSA adaptors (a different, more involved construction), MuSig2 adaptors, any multi-party signing, any network or real chain data, post-quantum adaptor constructions. |
+| **Real** | The Channel exhibit's keys and secrets: BOLT #3 `revocationpubkey`, `revocationprivkey` and delayed-key derivation, `generate_from_seed` and the compact secret store, run live against BOLT #3's Appendix D and E vectors; every commitment and sweep signed and verified with BIP-340 by the library. |
+| **Modeled** | The payment channel. Transactions are data structures with this lab's own serialization and digest, not Bitcoin transactions: no txid, sighash, script interpreter, mempool, fees, dust, HTLCs or anchors. The 2-of-2 funding lock is two BIP-340 signatures, not a MuSig2 key (BOLT #3 itself uses ECDSA in a 2-of-2 script). `to_self_delay` is a block-height counter, and the first valid spend of an output wins. Keys are toy values derived from fixed labels. |
+| **Not built** | ECDSA adaptors (a different, more involved construction), MuSig2 adaptors, any multi-party signing, any network or real chain data, post-quantum adaptor constructions, HTLCs inside a channel, and adaptor-signature punishment as in generalized channels (Aumayr et al.) — named on the Channel exhibit as its extension seam. |
 
 ### What it does NOT prove
 
@@ -80,6 +90,15 @@ anything of value.
   modeled.
 - Passing this lab's fixtures establishes no conformance. There are no official adaptor
   vectors to conform to.
+- **A commitment the chain accepts is not the state that settles.** In the Channel exhibit
+  Alice broadcasts revoked state 0: both funding signatures verify, the digest recomputes, the
+  outputs add up, the delay is the agreed one — every check the chain runs is green — and she
+  loses her whole balance, because validity is not finality in a revocable channel. And with
+  the same broadcast and Bob offline past `to_self_delay`, every check is still green, his
+  revocation key is still correct, and the revoked state wins. Revocation deters only a
+  counterparty who is watching the chain, or a watchtower paid to.
+- Passing BOLT #3's Appendix D and E vectors shows the key derivations and per-commitment
+  secrets are right. It does not make the modeled transactions Lightning transactions.
 
 ## Exhibits
 
@@ -106,17 +125,29 @@ anything of value.
    hop upstream and leave those downstream untouched, and they fail for different reasons —
    the second is the sharper one, because that hop's signature is valid and its extraction
    is exactly right, and the hop above it still cannot settle.
-4. **Break It** — the naive-nonce toggle makes two pre-signatures on one message share a
+4. **Channel** — a two-party channel funded with 100,000 sat, moved through three agreed
+   states (70/30, 40/60, 20/80 thousand), each commitment signed by both sides, and each move
+   revoking the old state by handing over its BOLT #3 per-commitment secret, which the
+   receiver checks against its point and files in the compact store. Then Alice closes, one
+   event at a time, in one of three ways: honestly with state 2 (Bob finds no secret to punish
+   with, Alice waits out the delay); with revoked state 0 while Bob watches (he derives
+   `revocationprivkey` and sweeps her output at the next block: Bob 100,000, Alice 0); or with
+   revoked state 0 while Bob is offline (her early sweep is refused by the timelock, her sweep
+   at exactly `to_self_delay` lands, and Bob's correct penalty arrives too late: Alice 70,000
+   against the agreed 20,000). The chain's broadcast checks, the exact keys and signatures,
+   and all 20 BOLT #3 Appendix D and E rows, computed beside the specification's values, are on
+   the panel.
+5. **Break It** — the naive-nonce toggle makes two pre-signatures on one message share a
    nonce; the key falls out and a forged signature on a fresh message is accepted by the
    library. A second toggle shows the edge case where the nonce *is* reused but the
    two-equation subtraction is uninformative. This deliberately naive nonce is H(m),
    which is public: a separate one-equation calculation still recovers the key.
-5. **Vectors & Fixtures** — BIP-340's 19 official vectors run live, and this lab's pinned
+6. **Vectors & Fixtures** — BIP-340's 19 official vectors run live, and this lab's pinned
    adaptor fixtures. Every row prints the computed value beside the expected one whether or
    not they match, and **one fixture row is wrong on purpose** and reports failure.
-6. **What This Is & Isn't** — real / modeled / not built, the threat model, the negative
+7. **What This Is & Isn't** — real / modeled / not built, the threat model, the negative
    claims, and the sources.
-7. **Challenge** — a Python workspace with two exercises. See the next section.
+8. **Challenge** — a Python workspace with two exercises. See the next section.
 
 ## Challenge: read the secret, then use it
 
@@ -182,6 +213,8 @@ exactly what you were looking at and survives refresh and Back. A presenter path
 | the swap loss | [`#e=swap&cheat=1&skip=1&sc=7`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#e=swap&cheat=1&skip=1&sc=7) |
 | PTLC, chain broken | [`#e=ptlc&corrupt=2&hops=3`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#e=ptlc&corrupt=2&hops=3) |
 | PTLC, wrong blinding | [`#e=ptlc&blind=3&hops=3`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#e=ptlc&blind=3&hops=3) |
+| channel, revoked state punished | [`#e=channel&close=watched&cc=12`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#e=channel&close=watched&cc=12) |
+| channel, victim offline | [`#e=channel&close=offline&cc=13`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#e=channel&close=offline&cc=13) |
 | nonce reuse | [`#e=break&naive=1`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#e=break&naive=1) |
 | the Python Challenge | [`#challenge`](https://systemslibrarian.github.io/crypto-lab-adaptor-gate/#challenge) |
 
@@ -233,6 +266,18 @@ all 19 BIP-340 vectors and the fixture table, including the row that fails on pu
   chokepoint in front of the library that refuses the identity, and a test asserts the raw
   calls giving those wrong answers beside the chokepoint refusing them.
 
+- **A revoked channel state is not a malformed one.** It carries both parties' valid
+  signatures, so nothing that checks transactions can tell it from the current state. Only the
+  counterparty's stored per-commitment secret makes it punishable, and only inside
+  `to_self_delay`. After that the delayed sweep and the penalty are both spendable and whichever
+  lands first takes the output.
+- **The two hashes in the revocation key are the same two points in opposite orders.** A
+  derivation that hashed `revocation_basepoint ‖ per_commitment_point` for both terms looks
+  right and reproduces none of BOLT #3's Appendix E. Swapping the two arguments of the whole
+  function, by contrast, changes nothing, since the formula is symmetric under that swap — a
+  test meant to catch a swapped-order bug that way proves nothing, and the first such test
+  written here did exactly that before it was replaced.
+
 ## Real-World Usage
 
 Adaptor signatures are the basis of **scriptless scripts**: conditions enforced by
@@ -242,7 +287,9 @@ atomic swaps, where one party's claim publishes the secret the other needs, and
 payment hash that makes every hop on a route linkable. The construction is also used for
 discreet log contracts and for atomic multi-path payments. Bitcoin's Taproot activation
 (BIP-340 Schnorr) is what made the single-signer form practical on-chain; the joint-key
-lock a real deployment would use is MuSig2 territory.
+lock a real deployment would use is MuSig2 territory. Lightning channels today punish a
+revoked state with exactly the BOLT #3 revocation keys the Channel exhibit derives, and
+watchtowers exist because that punishment only works while somebody is watching.
 
 ## How to Run Locally
 
@@ -260,15 +307,16 @@ Playwright browsers: `npx playwright install --with-deps chromium firefox webkit
 
 ```bash
 npm run build       # tsc --noEmit && vite build
-npm test            # 17 tests of the Python kit, then 150 unit tests across 12 files (Vitest)
-npm run test:a11y   # 142 browser tests: axe WCAG gate, claims, visual snapshots,
+npm test            # 17 tests of the Python kit, then 197 unit tests across 14 files (Vitest)
+npm run test:a11y   # 153 browser tests: axe WCAG gate, claims, visual snapshots,
                     # the Python Challenge, and functional flows in 4 browsers
 npm run test:challenge-mutations   # 71 deliberate mistakes in the Challenge rules, each caught by a named test
+npm run test:channel-mutations     # 19 deliberate mistakes in the Channel mechanism, each caught by a named test
 ```
 
 `npm test` needs Python 3.10 or newer as `python3`. The kit tests use only its standard library.
 
-**Unit tests — 150.**
+**Unit tests — 197.**
 
 | suite | what it pins |
 |---|---|
@@ -283,28 +331,37 @@ npm run test:challenge-mutations   # 71 deliberate mistakes in the Challenge rul
 | `src/crypto/student-review.test.ts` | Full-point extraction rejects the opposite point with the same x-coordinate, signature scalar zero remains in range, and a public nonce exposes the signing key from one pre-signature. |
 | `src/ui/evidence.test.ts` | Reference summaries require every named row and its expected outcome; missing rows, duplicates and offsetting failures cannot produce success. |
 | `src/provenance.test.ts` | The order of the cited research and the limits of this lab's claims, in this README and on the page. |
+| `src/crypto/bolt3.test.ts` | **The channel's key gate.** BOLT #3 Appendix D (all 5 `generate_from_seed` vectors and all 9 compact-storage sequences) and Appendix E (all 4 derivations, plus the published points from their secrets), parsed from the vendored specification text, whose sha256 and shape are pinned. |
+| `src/crypto/channel.test.ts` | The Channel: both signatures on every commitment, the revocation key mixing the counterparty's basepoint with the holder's point, every refusal by name (a secret that does not match its point, a missing signature, a tampered balance, outputs that do not add up, a second broadcast, a sweep before the delay, a sweep under the wrong key, a stored secret that does not give the output's key), and the three endings' payouts worked by hand. |
 | `src/challenge/adaptor-secret.test.ts` | The Challenge: each win condition on its own, all four parity cases, what `info()` discloses, fresh values in every game and where each one is used, misuse, every explanation, and the published BIP-340 rows. |
 
-**KAT files.** `src/vectors/bip340-test-vectors.csv`, vendored byte-for-byte from
+**KAT files.** `src/vectors/bolt3-appendix-d-e.md` is BOLT #3 Appendix D and Appendix E
+(lines 1723–2000 of `03-transactions.md` at lightning/bolts commit `191462825ae3`), vendored
+byte-for-byte and parsed at run time by both the page and the tests; provenance and sha256 in
+`src/vectors/PROVENANCE.md`. `src/vectors/bip340-test-vectors.csv`, vendored byte-for-byte from
 `bip-0340/test-vectors.csv` in `bitcoin/bips` with its provenance, sha256 and measured
 shape recorded in `src/vectors/PROVENANCE.md`. There are **no official single-signer
 Schnorr adaptor vectors** — neither BIP-327 nor secp256k1-zkp publishes any — so this
 lab's adaptor fixtures in `src/crypto/fixtures.ts` are self-derived, are never labelled
 official, and are guarded by the independent re-derivation above.
 
-**Browser gates — 142 tests.**
+**Browser gates — 153 tests.**
 
 - `e2e/a11y.spec.ts` — the axe-core WCAG 2.1 A/AA gate, run against the **production
   build** at desktop and 380px. Zero violations and zero `incomplete` findings; contrast is
   additionally computed arithmetically, and the non-text (1.4.11) baseline is **empty**,
   measured for this lab rather than inherited.
-- `e2e/claims.spec.ts` — 46 claims that the page tells the truth: cross-checks between
+- `e2e/claims.spec.ts` — 53 claims that the page tells the truth: cross-checks between
   surfaces, parts-sum-to-whole over the vector classes and fixture rows, and independent
   re-derivations evaluated in the browser with arithmetic sharing no code with the bundle.
   Includes the negative-claim fixture (every check green, funds gone, the limitation on
   screen), the PTLC causality claims, the URL-state round trip, and the measured assertions
   that the first meaningful action falls inside a 1280x900 viewport, and that on a 390x844
   phone the exhibit strip is in the first screen and one tap on it brings that action into view.
+  The Channel claims re-derive the revocation key from the points on screen, check the
+  penalty and both funding signatures with a separate BIP-340 verifier (the browser's own
+  `crypto.subtle` SHA-256 and the in-page curve), re-derive an Appendix E row, read the block
+  heights off the sequence, and hold both Channel negative claims to the §4.1d shape.
 - `e2e/flows.spec.ts` — functional walkthroughs of every exhibit in Chromium, Firefox,
   WebKit and a mobile viewport.
 - `e2e/challenge.spec.ts` — real Python in the page, in Chromium: both solutions, starters and
@@ -359,6 +416,8 @@ The research papers and specifications behind this lab: where each construction 
 - **Atomic swaps from adaptor signatures.** Sri AravindaKrishnan Thyagarajan, Giulio Malavolta, Pedro Moreno-Sanchez. Universal Atomic Swaps: Secure Exchange of Coins Across All Blockchains. 2022 IEEE Symposium on Security and Privacy (SP), pp. 1299–1316, 2022. [doi:10.1109/sp46214.2022.9833731](https://doi.org/10.1109/sp46214.2022.9833731). Builds atomic swaps for Schnorr and ECDSA blockchains from adaptor signatures and time-lock puzzles, with no on-chain script beyond signature verification; Exhibit 2 and the Challenge play the adaptor part of such a swap on two modeled ledgers, where the timelock is only a step counter.
 - **Attack on payment paths and anonymous multi-hop locks.** Giulio Malavolta, Pedro Moreno-Sanchez, Clara Schneidewind, Aniket Kate, Matteo Maffei. Anonymous Multi-Hop Locks for Blockchain Scalability and Interoperability. Network and Distributed System Security Symposium (NDSS 2019), 2019. [doi:10.14722/ndss.2019.23330](https://doi.org/10.14722/ndss.2019.23330). Reports an attack on all major payment-channel networks, the Lightning Network included, that lets an attacker steal the fees of honest intermediaries on the same payment path, and defines anonymous multi-hop locks as the fix, including a construction from ECDSA signatures that needs no scripts; the PTLC exhibit follows the same idea with Schnorr adaptor points, a different point on every hop where an HTLC route repeats one payment hash.
 - **Key recovery from reused deterministic nonces.** Jonas Nick, Tim Ruffing, Yannick Seurin, Pieter Wuille. MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces. ACM CCS 2020, pp. 1717–1731, 2020. [doi:10.1145/3372297.3417236](https://doi.org/10.1145/3372297.3417236). Explains why derandomized nonces such as RFC 6979 are unsafe in multi-signatures, where an attacker can make an honest signer produce two different partial signatures with the same nonce and so learn the secret key, and fixes this by deriving each nonce from the message and all signers’ public keys, with a zero-knowledge proof that it was done; Break It shows the same failure with a nonce derived from the message alone, which does not bind T.
+- **Revocable payment channels.** Joseph Poon, Thaddeus Dryja. The Bitcoin Lightning Network: Scalable Off-Chain Instant Payments. Draft version 0.5.9.2, 14 January 2016. [Lightning Network paper (PDF)](https://lightning.network/lightning-network-paper.pdf). Introduces revocable commitments and the breach remedy: after a channel update each side can revoke the old state, and a party who broadcasts a revoked state loses the whole channel balance to the counterparty, provided the counterparty acts within the agreed number of blocks; the Channel exhibit plays all three endings on modeled transactions.
+- **Lightning key derivation and test vectors.** Lightning Network developers. BOLT #3: Bitcoin Transaction and Script Formats. lightning/bolts, 03-transactions.md, commit 191462825ae341f0a27098765c075f01ca9bc6c2 (2026-10-19). [BOLT #3 at a fixed commit](https://github.com/lightning/bolts/blob/191462825ae341f0a27098765c075f01ca9bc6c2/03-transactions.md). Specifies the per-commitment secrets, the revocationpubkey and delayed-key derivations and the to_self_delay output the Channel exhibit uses, and publishes the Appendix D and Appendix E test vectors the exhibit runs live; BOLT #3 itself signs with ECDSA in Bitcoin scripts, where this lab signs modeled transactions with BIP-340.
 
 <!-- END GENERATED FURTHER READING -->
 

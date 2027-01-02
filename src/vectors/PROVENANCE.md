@@ -43,3 +43,29 @@ So row 18 is the only row that reaches a fourth block, i.e. the only message-len
 extra-block coverage the standard offers. Keep it for that reason. Dropping it would lose
 the path; keeping it under the wrong description would invite someone to "fix" the wrong
 thing later.
+
+## `bolt3-appendix-d-e.md`
+
+- **Source:** `03-transactions.md` in the `lightning/bolts` repository, at commit
+  `191462825ae341f0a27098765c075f01ca9bc6c2` (committed 2026-10-19).
+  `https://github.com/lightning/bolts/blob/191462825ae341f0a27098765c075f01ca9bc6c2/03-transactions.md`
+- **Fetched:** 2027-01-01, by a shallow `git fetch` of that commit.
+- **Excerpt:** lines 1723-2000 of that file, byte-for-byte: `# Appendix D: Per-commitment
+  Secret Generation Test Vectors` through the last line of `# Appendix E: Key Derivation
+  Test Vectors`. Nothing was reformatted; the mixed tab and space indentation is the
+  specification's own.
+- **sha256 of the excerpt as vendored:**
+  `f8850265a8544fd4d77e75a6295f14ba6c551ffb2ee1ecf9020d87125069dc32`
+  (pinned in `src/crypto/bolt3-vectors.ts` and checked by `src/crypto/bolt3.test.ts`).
+- **Shape, measured** (re-measured by `bolt3.test.ts` on every run):
+  - Appendix D, generation: **5** `generate_from_seed` vectors.
+  - Appendix D, storage: **9** `insert_secret` sequences; the first has 8 inserts that all
+    succeed, and each of the other 8 ends in exactly one `ERROR` after inserts that succeed.
+  - Appendix E: one set of inputs (`base_secret`, `per_commitment_secret`, `base_point`,
+    `per_commitment_point`) and **4** derivations (`localpubkey`, `localprivkey`,
+    `revocationpubkey`, `revocationprivkey`). The page adds two rows that check the
+    published points against their published secrets, so its table has 6 + 5 + 9 = 20 rows.
+- **What they test here:** every expected value in the Channel exhibit's vector table and in
+  `bolt3.test.ts` / `channel.test.ts` is parsed out of this text. BOLT #3 publishes these
+  vectors for its ECDSA-based transactions; the derivations they check are independent of the
+  signature scheme, which is why they apply unchanged to this lab's BIP-340 signing.

@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
- * Prove that the Challenge tests notice a broken rule.
+ * Prove that the Challenge tests, and the Channel tests, notice a broken rule.
  *
- * For every entry in challenge-mutations.mjs this script changes one place in the source,
+ * For every entry in challenge-mutations.mjs (or, with the argument `channel`, in
+ * channel-mutations.mjs) this script changes one place in the source,
  * then requires three things: the place occurred exactly once, the production build came out
  * different, and the test named as the owner failed for another reason than time. All work happens in temporary copies,
  * several at a time, so the source in this checkout is never modified. When everything was
- * caught, the measured hashes are saved in mutation-evidence-challenge.json.
+ * caught, the measured hashes are saved in mutation-evidence-<plan>.json.
  *
  *   npm run test:challenge-mutations
+ *   npm run test:channel-mutations
  *   MUTATION_WORKERS=1 npm run test:challenge-mutations
  */
 import { spawn } from 'node:child_process';
@@ -18,7 +20,9 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as plan from './challenge-mutations.mjs';
+const planName = process.argv[2] ?? 'challenge';
+if (!['challenge', 'channel'].includes(planName)) throw new Error(`unknown mutation plan: ${planName}`);
+const plan = await import(`./${planName}-mutations.mjs`);
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const workers = Math.min(
@@ -139,10 +143,16 @@ if (problems.length > 0 || caught !== plan.mutations.length) {
     recordedAt: new Date().toISOString(),
     testFile: plan.testFile,
     sourceSha256: createHash('sha256').update(readFileSync(join(root, plan.sourceFile))).digest('hex'),
+    // A plan whose mutations reach more than one file records every file it changed.
+    ...(() => {
+      const files = [...new Set(plan.mutations.map((m) => m.file ?? plan.sourceFile))].sort();
+      if (files.length < 2) return {};
+      return { sourceSha256ByFile: Object.fromEntries(files.map((f) => [f, createHash('sha256').update(readFileSync(join(root, f))).digest('hex')])) };
+    })(),
     baselineArtifactSha256,
     restoredArtifactSha256: baselineArtifactSha256,
     mutations: evidence,
     allKilled: true,
   };
-  writeFileSync(join(root, 'mutation-evidence-challenge.json'), `${JSON.stringify(report, null, 2)}\n`);
+  writeFileSync(join(root, `mutation-evidence-${planName}.json`), `${JSON.stringify(report, null, 2)}\n`);
 }

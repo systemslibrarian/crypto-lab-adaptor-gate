@@ -9,26 +9,28 @@ import {
 } from './ui/relation'
 import { renderSwap, swapUiState, setSwapUiState, setSwapOnChange } from './ui/swap'
 import { renderPtlc, ptlcUiState, setPtlcUiState, setPtlcOnChange } from './ui/ptlc'
+import { renderChannel, channelUiState, setChannelUiState, setChannelOnChange } from './ui/channel'
 import { renderBreakIt, breakUiState, setBreakUiState, setBreakOnChange } from './ui/breakit'
 import { renderVectors } from './ui/vectors'
 import { renderHonesty } from './ui/honesty'
 import { mountAdaptorGateChallenge } from './student-challenge'
 
-type PanelId = 'relation' | 'swap' | 'ptlc' | 'break' | 'vectors' | 'honesty'
+type PanelId = 'relation' | 'swap' | 'ptlc' | 'channel' | 'break' | 'vectors' | 'honesty'
 
-const PANELS: PanelId[] = ['relation', 'swap', 'ptlc', 'break', 'vectors', 'honesty']
+const PANELS: PanelId[] = ['relation', 'swap', 'ptlc', 'channel', 'break', 'vectors', 'honesty']
 
 const RENDERERS: Record<PanelId, (root: HTMLElement) => void> = {
   relation: renderRelation,
   swap: renderSwap,
   ptlc: renderPtlc,
+  channel: renderChannel,
   break: renderBreakIt,
   vectors: renderVectors,
   honesty: renderHonesty,
 }
 
 const rendered = new Set<PanelId>()
-/** The six exhibits, and last the Python Challenge, which keeps its own state. */
+/** The seven exhibits, and last the Python Challenge, which keeps its own state. */
 type TabId = PanelId | 'challenge'
 let current: TabId = 'relation'
 /** Set while applying URL state, so writing back does not fight the read. */
@@ -68,6 +70,9 @@ function writeUrl(push: boolean): void {
   if (pt.corrupt) p.set('corrupt', String(pt.corrupt))
   if (pt.blind) p.set('blind', String(pt.blind))
   if (pt.cursorFromEnd > 0) p.set('hops', String(pt.cursorFromEnd))
+  const ch = channelUiState()
+  if (ch.close !== 'honest') p.set('close', ch.close)
+  if (ch.cursor > 1) p.set('cc', String(ch.cursor))
   const br = breakUiState()
   if (br.naive) p.set('naive', '1')
   if (br.sameT) p.set('samet', '1')
@@ -91,6 +96,7 @@ function applyUrl(): void {
       Number(p.get('blind') ?? '0') || 0,
       Number(p.get('hops') ?? '0') || 0,
     )
+    setChannelUiState(p.get('close'), Number(p.get('cc') ?? '1') || 1)
     setBreakUiState(p.get('naive') === '1', p.get('samet') === '1')
     // Re-render anything already on screen so it reflects the restored state.
     rendered.clear()
@@ -243,6 +249,7 @@ function boot(): void {
   setRelationOnChange(() => writeUrl(false))
   setSwapOnChange(() => writeUrl(false))
   setPtlcOnChange(() => writeUrl(false))
+  setChannelOnChange(() => writeUrl(false))
   setBreakOnChange(() => writeUrl(false))
   applyUrl()
   openChallengeFromUrl()

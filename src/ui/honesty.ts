@@ -1,4 +1,4 @@
-// Exhibit 6 -- the honesty panel (brief act 8). Real / modeled / not implemented,
+// Exhibit 7 -- the honesty panel (brief act 8). Real / modeled / not implemented,
 // the threat model, the negative claims, and the sources.
 
 import { el, card, clear, field } from './dom'
@@ -71,13 +71,40 @@ export function renderHonesty(root: HTMLElement): void {
       'routing, no retries.',
   )
   row(
+    'REAL',
+    'tag-real',
+    'the Channel exhibit’s keys and secrets: BOLT #3’s revocationpubkey, revocationprivkey and ' +
+      'delayed-key derivations, generate_from_seed and the compact secret store, each checked live ' +
+      'against BOLT #3’s published Appendix D and E vectors, and every commitment and sweep signed and ' +
+      'verified with BIP-340.',
+  )
+  row(
+    'MODELED',
+    'tag-modeled',
+    'the payment channel. Transactions are data structures with this lab’s own serialization, not ' +
+      'Bitcoin transactions: no txid, sighash, script interpreter, mempool, fees, HTLCs or anchors. The ' +
+      '2-of-2 funding lock is two BIP-340 signatures rather than a MuSig2 key, to_self_delay is a ' +
+      'block-height counter, and the first valid spend of an output wins.',
+  )
+  row(
+    'NOT BUILT',
+    'tag-absent',
+    'adaptor-signature punishment as in generalized channels (Aumayr et al.). It is named on the Channel ' +
+      'exhibit as its extension seam; the Poon–Dryja revocation shown there does not use adaptor signatures.',
+  )
+  row(
     'NOT BUILT',
     'tag-absent',
     'ECDSA adaptor signatures. They need a different and more involved construction and are not ' +
       'implemented here in any form.',
   )
   row('NOT BUILT', 'tag-absent', 'MuSig2 adaptor signatures, and any multi-party signing at all.')
-  row('NOT BUILT', 'tag-absent', 'any network, any real chain data, and anything resembling Bitcoin or Lightning.')
+  row(
+    'NOT BUILT',
+    'tag-absent',
+    'any network, any real chain data, and any real Bitcoin or Lightning node or transaction. The Channel ' +
+      'exhibit uses BOLT #3’s key derivations on modeled transactions; it is not a Lightning implementation.',
+  )
   row(
     'NOT BUILT',
     'tag-absent',
@@ -103,6 +130,12 @@ export function renderHonesty(root: HTMLElement): void {
         }),
         el('li', {
           text: 'The modeled ledgers are assumed honest and live. Nothing here models a reorg, a censoring miner or a stalled chain.',
+        }),
+        el('li', {
+          text:
+            'In the Channel exhibit a party may broadcast a revoked state, and the counterparty may be offline. ' +
+            'Penalties depend on the victim, or a watchtower, acting within to_self_delay; fee pressure and ' +
+            'congestion, which make that harder on a real chain, are not modeled.',
         }),
         el('li', {
           text:
@@ -138,6 +171,13 @@ export function renderHonesty(root: HTMLElement): void {
             'and no check on this page raises a failure code for that. There is no code to raise: ' +
             'the absence of one is the exhibit. Only pre-verifying against the T the payment names ' +
             'detects it.',
+        }),
+        el('li', {
+          id: 'negative-claim-revocation',
+          text:
+            'A commitment the chain accepts is not the state that settles. A revoked commitment carries both ' +
+            'valid signatures and passes every check the chain runs; only the counterparty’s stored revocation ' +
+            'secret makes it punishable, and only if they act before to_self_delay runs out.',
         }),
         el('li', {
           text:
@@ -231,6 +271,16 @@ export function renderHonesty(root: HTMLElement): void {
         }),
         el('li', {
           text:
+            'Poon and Dryja, "The Bitcoin Lightning Network: Scalable Off-Chain Instant Payments", draft 0.5.9.2, ' +
+            '14 January 2016 — revocable commitments and the breach remedy, the idea behind the Channel exhibit.',
+        }),
+        el('li', {
+          text:
+            'BOLT #3, lightning/bolts 03-transactions.md at commit 191462825ae3 — the revocation and delayed key ' +
+            'derivations, per-commitment secrets, and the Appendix D and E vectors the Channel exhibit runs.',
+        }),
+        el('li', {
+          text:
             'Poelstra, "Scriptless Scripts", slides, MIT Bitcoin Expo, 4 March 2017, with the ' +
             'construction itself first appearing in "Lightning in Scriptless Scripts" on the ' +
             'mimblewimble mailing list, 20 March 2017. Background, never a specification.',
@@ -238,6 +288,7 @@ export function renderHonesty(root: HTMLElement): void {
       ),
       field('library', '@noble/curves 2.4.0 (secp256k1, schnorr)'),
       field('vector file', 'bip-0340/test-vectors.csv, bitcoin/bips, fetched 2026-09-29'),
+      field('channel vectors', 'BOLT #3 Appendix D and E, lightning/bolts at 191462825ae3, fetched 2027-01-01'),
     ),
   )
 }

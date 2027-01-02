@@ -1,4 +1,4 @@
-// Exhibit 5 -- the vector and fixture tables.
+// Exhibit 6 -- the vector and fixture tables.
 //
 // TWO RULES ARE STRUCTURAL HERE, not editorial.
 //

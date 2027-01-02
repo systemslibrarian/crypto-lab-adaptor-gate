@@ -1,0 +1,128 @@
+{
+  "recordedAt": "2027-01-02T02:28:13.231Z",
+  "testFile": "src/crypto/channel.test.ts",
+  "sourceSha256": "f086d4b8f2234d243c094b835739e9a5ef5de43242e33866f472c62f9180c07e",
+  "sourceSha256ByFile": {
+    "src/crypto/bolt3.ts": "d8a59ebeef20b9ecafafe10ebf176ebf5b3173623b1e84dd69238e34400fa89b",
+    "src/crypto/channel.ts": "f086d4b8f2234d243c094b835739e9a5ef5de43242e33866f472c62f9180c07e"
+  },
+  "baselineArtifactSha256": "e27392196837669e3e7d55e1dbd70e6a4901b09c06854187306eacd1aa779620",
+  "restoredArtifactSha256": "e27392196837669e3e7d55e1dbd70e6a4901b09c06854187306eacd1aa779620",
+  "mutations": [
+    {
+      "name": "the revocation key hashes the two points in one order for both terms",
+      "file": "src/crypto/bolt3.ts",
+      "artifactSha256": "de7e16dd08b0a828f7b07a8e8b2bc0d3d158fdd63402e98417348de23e051625",
+      "failedTest": "revocation keys reproduce BOLT #3 Appendix E"
+    },
+    {
+      "name": "the revocation secret drops the per-commitment term’s hash",
+      "file": "src/crypto/bolt3.ts",
+      "artifactSha256": "2c38f0018409a4c810bdb108a5636179bd663bf9eeec8ec993b189a6e39257f3",
+      "failedTest": "revocation keys reproduce BOLT #3 Appendix E"
+    },
+    {
+      "name": "the delayed key hashes basepoint before point",
+      "file": "src/crypto/bolt3.ts",
+      "artifactSha256": "a1adb0cc53d2e87f84a4e00f8a79f2e713e59bd4a41d08e613ffaae630aabe06",
+      "failedTest": "delayed keys reproduce BOLT #3 Appendix E"
+    },
+    {
+      "name": "flip(B) counts bits from the top of the byte",
+      "file": "src/crypto/bolt3.ts",
+      "artifactSha256": "159722a85e60a9e7564df84337299fdda80657225c54b96d49f691d335493fd5",
+      "failedTest": "per-commitment secrets reproduce BOLT #3 Appendix D"
+    },
+    {
+      "name": "the commitment index counts up from zero",
+      "file": "src/crypto/bolt3.ts",
+      "artifactSha256": "8cd2330967e0e36caa2127bc1b7b01fcea6bb39a09c7e8b028ce0bb306a45dc2",
+      "failedTest": "commitment n uses index 2^48 - 1 - n"
+    },
+    {
+      "name": "the store skips its double-check",
+      "file": "src/crypto/bolt3.ts",
+      "artifactSha256": "a9857392596cae3f78a600303f6dc021bee1987d08286b4a45ea9af5d6c91b80",
+      "failedTest": "the store refuses a secret that does not derive the ones it holds (Appendix D storage)"
+    },
+    {
+      "name": "a revealed secret is stored without checking its point",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "6d21cf6224487e6131204a9d204f6204f21196f7bc8cad37d059ca225d3432e9",
+      "failedTest": "a revealed secret that does not match its point is refused"
+    },
+    {
+      "name": "the commitment uses the holder’s own revocation basepoint",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "9cdbfa37c29b8b7606f9e61dcb2d419273dd0ac4d6b97d626d72c8eef5fcc0b4",
+      "failedTest": "the revocation key on Alice's commitment mixes Bob's basepoint with Alice's per-commitment point"
+    },
+    {
+      "name": "Bob’s funding signature is not checked",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "e741c6e9a3cc539596a9bbba84ce1a6823b9096c2ba9d28098572b541d4ce96e",
+      "failedTest": "a commitment missing a valid signature is refused"
+    },
+    {
+      "name": "the digest is not recomputed",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "a28f07b1f11bb832fce11ce5c1ffc639fae6471a309addc7ef0d780607f4c51f",
+      "failedTest": "a tampered balance is refused"
+    },
+    {
+      "name": "the outputs are not summed against the capacity",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "ba11e6c72318a9d3a8dd96e189b12a7c5567038c2930983b303c846579651710",
+      "failedTest": "outputs that do not add up to the capacity are refused, even when both sign them"
+    },
+    {
+      "name": "the funding output can be spent twice",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "e2a0be8f750b2777f6c724d7c206be1dc14f9dea3cf11908ecec93decbb026d2",
+      "failedTest": "a second commitment cannot be broadcast"
+    },
+    {
+      "name": "the delayed path ignores the timelock",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "e08ba141f6801e331ae44527b351fe571219241fceb5b05e57c7561848a847ec",
+      "failedTest": "the delayed path waits for to_self_delay"
+    },
+    {
+      "name": "to_local refuses a second spend only on the same path",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "79dfb33ac9b40aec60f9d691fdc6cd4bedf1548b7ec6b6deb4f26a8ed82f3200",
+      "failedTest": "a watching victim takes everything from a revoked broadcast"
+    },
+    {
+      "name": "a sweep’s signature is not checked",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "34dffc622952bac51f64fa910c04dfa2a63644117bed3e4ee44be5cd26469ba1",
+      "failedTest": "a sweep signed with the wrong key is refused"
+    },
+    {
+      "name": "the penalty looks up the secret of the next state",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "fdd4afe6fcfe133c64cfba998558a1c1229d4b119fb18e210dab00ac09af5637",
+      "failedTest": "a watching victim takes everything from a revoked broadcast"
+    },
+    {
+      "name": "the penalty key is not compared with the output",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "62e7f4ce2b3d809d3a218a01e1113331961fa006bb413d43896ad9c21e152401",
+      "failedTest": "a stored secret that does not derive the output's revocation key is refused"
+    },
+    {
+      "name": "to_local is paid to the commitment’s holder whoever spent it",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "131c8969eb04e711bb74d0a1566785b36284a445e35ba659e87938013f8464ff",
+      "failedTest": "a watching victim takes everything from a revoked broadcast"
+    },
+    {
+      "name": "Alice’s delayed sweep is never attempted while Bob is away",
+      "file": "src/crypto/channel.ts",
+      "artifactSha256": "90c8674f9e6f6c88f9172ed623df721787aead99ba49d7a6dcc0701b00320f1e",
+      "failedTest": "an offline victim loses the difference once the delay has passed"
+    }
+  ],
+  "allKilled": true
+}

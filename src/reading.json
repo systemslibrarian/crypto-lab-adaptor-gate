@@ -65,5 +65,27 @@
     "catalogId": "EP2020-1057",
     "checkedUtc": "2026-12-23",
     "note": "Explains why derandomized nonces such as RFC 6979 are unsafe in multi-signatures, where an attacker can make an honest signer produce two different partial signatures with the same nonce and so learn the secret key, and fixes this by deriving each nonce from the message and all signers’ public keys, with a zero-knowledge proof that it was done; Break It shows the same failure with a nonce derived from the message alone, which does not bind T."
+  },
+  {
+    "label": "Revocable payment channels",
+    "citation": "Joseph Poon, Thaddeus Dryja. The Bitcoin Lightning Network: Scalable Off-Chain Instant Payments. Draft version 0.5.9.2, 14 January 2016.",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2027-01-01",
+    "officialSource": "https://lightning.network/lightning-network-paper.pdf",
+    "linkLabel": "Lightning Network paper (PDF)",
+    "noDoiReason": "A self-published technical report with no DOI; no DOI-bearing record of it was found in OpenAlex or Crossref, so its title, draft version and date are retained.",
+    "note": "Introduces revocable commitments and the breach remedy: after a channel update each side can revoke the old state, and a party who broadcasts a revoked state loses the whole channel balance to the counterparty, provided the counterparty acts within the agreed number of blocks; the Channel exhibit plays all three endings on modeled transactions."
+  },
+  {
+    "label": "Lightning key derivation and test vectors",
+    "citation": "Lightning Network developers. BOLT #3: Bitcoin Transaction and Script Formats. lightning/bolts, 03-transactions.md, commit 191462825ae341f0a27098765c075f01ca9bc6c2 (2026-10-19).",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2027-01-01",
+    "officialSource": "https://github.com/lightning/bolts/blob/191462825ae341f0a27098765c075f01ca9bc6c2/03-transactions.md",
+    "linkLabel": "BOLT #3 at a fixed commit",
+    "noDoiReason": "A specification maintained in a Git repository with no DOI; it is cited at the fixed commit whose Appendix D and E text this lab vendors.",
+    "note": "Specifies the per-commitment secrets, the revocationpubkey and delayed-key derivations and the to_self_delay output the Channel exhibit uses, and publishes the Appendix D and Appendix E test vectors the exhibit runs live; BOLT #3 itself signs with ECDSA in Bitcoin scripts, where this lab signs modeled transactions with BIP-340."
   }
 ]

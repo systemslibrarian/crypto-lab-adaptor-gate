@@ -279,8 +279,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
 
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
-  // The six exhibits and, last, the Python Challenge.
-  await expect(page.locator('.tab-btn')).toHaveCount(7);
+  // The seven exhibits and, last, the Python Challenge.
+  await expect(page.locator('.tab-btn')).toHaveCount(8);
   await expect(page.locator('h1')).toHaveCount(1);
 
   // The shared skip link points at an id that exists. axe's skip-link rule is
@@ -299,7 +299,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // ── The arrival state ───────────────────────────────────────────────────
   // Nothing has been run. The mechanism is rendered in its OFF state (dashed
   // edges, em-dash placeholders), stage 1 says so, and stages 2-4 do not exist.
-  // The other five panels are hidden AND EMPTY until their tab is first
+  // The other six panels are hidden AND EMPTY until their tab is first
   // activated — asserted, because "empty" is this lab's tell that a renderer
   // threw.
   await expect(page.locator('#panel-relation .opening')).toHaveCount(1);
@@ -308,7 +308,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#panel-relation .mech-sub.is-equal')).toHaveCount(0);
   await expect(page.locator('#panel-relation .verdict-neutral')).toContainText('Not run yet');
   await expect(page.locator('#panel-relation .stage-card')).toHaveCount(1);
-  for (const id of ['swap', 'ptlc', 'break', 'vectors', 'honesty']) {
+  for (const id of ['swap', 'ptlc', 'channel', 'break', 'vectors', 'honesty']) {
     await expect(page.locator(`#panel-${id}`)).toBeHidden();
     await expect(page.locator(`#panel-${id}`)).toBeEmpty();
   }
@@ -881,6 +881,37 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await page.locator('#btn-ptlc-reset').click();
   await scanAt('PTLC: reset to the honest route');
+
+  // ── Channel: honest close, then both revoked-state endings ──────────────
+  await openTab(page, /^Channel$/, '#panel-channel');
+  await expect(page.locator('#panel-channel #channel-steps .step')).toHaveCount(1);
+  await scanAt('Channel: funded, nothing signed yet');
+
+  await page.locator('#btn-channel-all').click();
+  await expect(page.locator('#panel-channel .verdict-pass')).toContainText('latest state paid out');
+  await scanAt('Channel: honest close — the latest state paid out');
+
+  await page.locator('#channel-close-watched').check();
+  await page.locator('#btn-channel-all').click();
+  await expect(page.locator('#panel-channel #channel-negative-claim')).toBeVisible();
+  await scanAt('Channel: revoked broadcast, Bob watching — the penalty and the callout');
+
+  await page.locator('#channel-close-offline').check();
+  await page.locator('#btn-channel-all').click();
+  await expect(page.locator('#panel-channel .verdict-alarm')).toContainText('REVOKED STATE WON');
+  await expect(page.locator('#panel-channel #channel-offline-claim')).toBeVisible();
+  await scanAt('Channel: revoked broadcast, Bob offline — the alarm and the callout');
+
+  const chIns = page.locator('#panel-channel details.inspect > summary');
+  const chn = await chIns.count();
+  for (let i = 0; i < chn; i++) await chIns.nth(i).click();
+  await scanAt('Channel: exact values and the BOLT #3 vectors open');
+
+  await page.locator('#panel-channel .table-wrap').last().focus();
+  await scanAt('Channel: the BOLT #3 vector table region focused');
+
+  await page.locator('#btn-channel-reset').click();
+  await scanAt('Channel: reset to the honest close');
 
   // ── Break It ────────────────────────────────────────────────────────────
   await openTab(page, /^Break It$/, '#panel-break');

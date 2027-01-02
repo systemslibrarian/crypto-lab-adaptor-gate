@@ -15,8 +15,11 @@ import { defineConfig, devices } from '@playwright/test'
  * -- configs that build the URL from a template literal (`const PORT = 4712` with
  * `http://localhost:${PORT}`) are invisible to it, and crypto-lab-hpke-envelope
  * holds 4712 exactly that way. Sweep for `PORT =` and `--port` too.
+ *
+ * PLAYWRIGHT_PORT overrides it for a local run on a shared machine where another
+ * session already holds the default. CI never sets it, so CI keeps the registered port.
  */
-const PORT = 4681
+const PORT = Number(process.env.PLAYWRIGHT_PORT) || 4681
 const BASE = '/crypto-lab-adaptor-gate/'
 const URL = `http://localhost:${PORT}${BASE}`
 
