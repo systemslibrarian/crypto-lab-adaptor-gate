@@ -177,8 +177,13 @@ CI runs both groups in that container.
 
 ## The visual baselines
 
-Adding a tab changes the exhibit strip, so the `opening-desktop` and
-`opening-phone-first-viewport` snapshots change. The Linux baselines can only be produced in
-the CI container: they were taken from the failing CI run's `-actual.png` files, read against
-the old baselines, and committed. The macOS (`-darwin`) copies of those two could not be
-regenerated here and are now stale for a local run on a Mac; CI does not use them.
+Adding a tab changes the exhibit strip. The Linux baselines can only be produced in the CI
+container, so the first push was allowed to fail its browser gate (the deploy is gated on it,
+so nothing was published from that run). CI run 53236136623 passed 152 of 153 browser tests,
+Firefox and WebKit included; the one failure was `phone opening, first viewport`. Its
+`-actual.png` from the first attempt and from the retry are byte-identical (sha256
+`9d1c15c9…cfc165`), and read beside the old baseline the only difference is the strip: eight
+tabs in four rows where there were seven. That render is now the Linux baseline. The desktop
+opening snapshot did not change beyond its tolerance and was left alone. The macOS
+(`-darwin`) copy of the phone snapshot could not be regenerated here and is stale for a local
+run on a Mac; CI does not use it.
